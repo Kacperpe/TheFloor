@@ -10,7 +10,7 @@ const KOL=['#ff7a66','#3fd6bf','#ffcb47','#bda3ff'], CIEN=['#a83f31','#1c8a79','
 const col=i=>`--c:${KOL[i]};--s:${CIEN[i]}`;
 const pola=n=>n===1?'1 pole':(n%10>1&&n%10<5&&(n%100<10||n%100>20))?n+' pola':n+' pól';
 
-const U=Object.assign({imiona:['',''],plansza:'3x4',czas:45,limit:10,miejsca:'naprz',off:[],dzwiek:true},load('ustawienia',{}));
+const U=Object.assign({imiona:['',''],plansza:'3x4',czas:45,limit:10,miejsca:'naprz',off:[],dzwiek:true,mecz:1},load('ustawienia',{}));
 const zapU=()=>save('ustawienia',U);
 let G=load('gra',null), D=null, wlasne=[], tok=0;
 const zapG=()=>save('gra',G);
@@ -46,34 +46,47 @@ function start(){
   ekran(`<div class="scr home"><div><div class="logo" aria-label="Podłoga">${kom.map((x,i)=>`<i class="${kl[i]}" style="--d:${i*.7}s">${x}</i>`).join('')}</div>
   <p class="dim" style="margin-top:26px">Pojedynki na kategorie. Zgaduj szybciej, zabieraj pola, przejmij całą podłogę.</p></div>
   <div class="stack">${G?'<button class="btn main" id="wroc">Wróć do gry</button>':''}
-  <button class="btn ${G?'':'main'}" id="nowa">Nowa gra</button><button class="btn" id="szybki">Szybki pojedynek</button>
+  <button class="btn ${G?'':'main'}" id="nowa">Nowa gra</button><button class="btn" id="szybki">Szybka gra, jedna kategoria</button>
   <div class="two"><button class="btn" id="talie">Moje talie</button><button class="btn" id="jak">Jak grać</button></div></div></div>`,null);
   on('#wroc',podloga);on('#nowa',()=>ustaw(false));on('#szybki',()=>ustaw(true));on('#talie',talie);on('#jak',jak);
 }
 
 const seg=(k,opts)=>`<div class="seg" data-k="${k}">${opts.map(([v,n])=>`<button data-v="${v}" class="${String(U[k])===String(v)?'on':''}">${n}</button>`).join('')}</div>`;
-function ustaw(szybki){
+const norm=t=>t.toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function siatka(ks,szybki){
+  const gr=[['Moje talie',c=>wlasne.includes(c)],['Obrazki',c=>!wlasne.includes(c)&&c.k==='foto'],['Podpowiedzi',c=>!wlasne.includes(c)&&c.k!=='foto']];
+  return `<input type="text" id="szuk" placeholder="Szukaj kategorii" aria-label="Szukaj kategorii">
+  ${gr.map(([n,f])=>[n,ks.filter(f)]).filter(g=>g[1].length).map(([n,k])=>`<div class="grupa"><h4>${n}</h4><div class="cats">${k.map(c=>`<button class="cat ${!szybki&&U.off.includes(c.id)?'off':''}" data-c="${esc(c.id)}"><span>${esc(c.e)}</span>${esc(c.n)}</button>`).join('')}</div></div>`).join('')}
+  <p class="note ctr" id="brak" hidden>Nie ma takiej kategorii.</p>`;
+}
+function szukaj(){$('#szuk').addEventListener('input',e=>{const q=norm(e.target.value.trim());let ile=0;
+  app.querySelectorAll('.grupa').forEach(g=>{let w=0;g.querySelectorAll('.cat').forEach(b=>{const t=norm(b.textContent).includes(q);b.hidden=!t;w+=t});g.hidden=!w;ile+=w});$('#brak').hidden=ile>0})}
+function ustaw(szybki,otw){
   const n=szybki?2:U.imiona.length, ks=wszystkie();
-  ekran(`<div class="scr"><div class="top"><button class="ico" id="b" aria-label="Wstecz">←</button><h2>${szybki?'Szybki pojedynek':'Nowa gra'}</h2>
-  <button class="ico" id="dz" aria-label="Dźwięk">${U.dzwiek?'🔊':'🔇'}</button></div><div class="scroll">
-  <section><h3>Gracze</h3>${[...Array(n)].map((_,i)=>`<div class="name"><b style="background:${KOL[i]}"></b><input type="text" maxlength="12" data-i="${i}" placeholder="Gracz ${i+1}" value="${esc(U.imiona[i]||'')}">${!szybki&&i>1?`<button class="x" data-u="${i}" aria-label="Usuń gracza">✕</button>`:''}</div>`).join('')}
+  const gracze=`<section><h3>Gracze</h3>${[...Array(n)].map((_,i)=>`<div class="name"><b style="background:${KOL[i]}"></b><input type="text" maxlength="12" data-i="${i}" placeholder="Gracz ${i+1}" value="${esc(U.imiona[i]||'')}">${!szybki&&i>1?`<button class="x" data-u="${i}" aria-label="Usuń gracza">✕</button>`:''}</div>`).join('')}
   ${!szybki&&n<4?'<button class="link" id="dod">Dodaj gracza</button>':''}</section>
   <section><h3>Jak siedzicie?</h3>${seg('miejsca',[['naprz','Naprzeciwko'],['obok','Obok siebie']])}<p class="note" id="mn"></p></section>
-  <section><h3>Czas na pojedynek</h3>${seg('czas',[[30,'30 s'],[45,'45 s'],[60,'60 s']])}</section>
-  ${szybki?'':`<section><h3>Podłoga</h3>${seg('plansza',[['3x3','3 × 3'],['3x4','3 × 4'],['4x4','4 × 4'],['4x5','4 × 5']])}</section>
-  <section><h3>Koniec gry</h3>${seg('limit',[[6,'6 pojedynków'],[10,'10'],[16,'16'],[0,'cała podłoga']])}</section>`}
-  <section><h3>${szybki?'Wybierz kategorię':'Kategorie'}</h3>
-  ${szybki?'<button class="btn" id="los" style="margin-bottom:13px">Losuj kategorię</button>':'<p class="note" style="margin:-4px 0 10px">Stuknij, żeby wyłączyć te, których nie chcecie.</p>'}
-  <div class="cats">${ks.map(c=>`<button class="cat ${!szybki&&U.off.includes(c.id)?'off':''}" data-c="${esc(c.id)}"><span>${esc(c.e)}</span>${esc(c.n)}</button>`).join('')}</div></section>
+  <section><h3>Czas na pojedynek</h3>${seg('czas',[[30,'30 s'],[45,'45 s'],[60,'60 s']])}</section>`;
+  ekran(`<div class="scr"><div class="top"><button class="ico" id="b" aria-label="Wstecz">←</button><h2>${szybki?'Szybka gra':'Nowa gra'}</h2>
+  <button class="ico" id="dz" aria-label="Dźwięk">${U.dzwiek?'🔊':'🔇'}</button></div><div class="scroll">
+  ${szybki?`<section><h3>Gramy do</h3>${seg('mecz',[[1,'1 wygranej'],[2,'2 wygranych'],[3,'3 wygranych']])}</section>
+  <details ${otw?'open':''}><summary>Gracze, czas i miejsca</summary><div class="srodek">${gracze}</div></details>
+  <section><h3>Wybierz kategorię</h3><button class="btn" id="los" style="margin-bottom:13px">Losuj kategorię</button>${siatka(ks,true)}</section>`
+  :`${gracze}<section><h3>Podłoga</h3>${seg('plansza',[['3x3','3 × 3'],['3x4','3 × 4'],['4x4','4 × 4'],['4x5','4 × 5']])}</section>
+  <section><h3>Koniec gry</h3>${seg('limit',[[6,'6 pojedynków'],[10,'10'],[16,'16'],[0,'cała podłoga']])}</section>
+  <section><h3>Kategorie</h3><p class="note" style="margin:-4px 0 10px">Stuknij, żeby wyłączyć te, których nie chcecie.</p><div class="two" style="margin-bottom:10px"><button class="maly" id="wsz">Włącz wszystkie</button><button class="maly" id="zad">Wyłącz wszystkie</button></div>${siatka(ks,false)}</section>`}
   </div>${szybki?'':'<button class="btn main" id="go">Na podłogę</button>'}</div>`,start);
+  szukaj();
   const opis=()=>$('#mn').textContent=U.miejsca==='naprz'?'Telefon leży między Wami i sam obraca się do zgadującego. Druga osoba widzi odpowiedź i zatwierdza.':'Patrzycie na jeden ekran. Odpowiedź pokazuje się po przytrzymaniu paska.';
   opis();on('#b',start);on('#dz',b=>{U.dzwiek=!U.dzwiek;b.textContent=U.dzwiek?'🔊':'🔇';zapU();dz.pop()});
   app.querySelectorAll('.name input').forEach(i=>i.addEventListener('input',()=>{U.imiona[+i.dataset.i]=i.value;zapU()}));
   on('.seg button',b=>{const k=b.parentNode.dataset.k,v=b.dataset.v;U[k]=isNaN(v)?v:+v;zapU();b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));opis()});
   on('#dod',()=>{U.imiona.push('');zapU();ustaw(false)});on('[data-u]',b=>{U.imiona.splice(+b.dataset.u,1);zapU();ustaw(false)});
-  if(szybki){const g=id=>zapowiedz({kat:id,p:[0,1],im:[imie(0),imie(1)],szybki:true});
+  if(szybki){const g=id=>zapowiedz({kat:id,p:[0,1],im:[imie(0),imie(1)],szybki:true,wynik:{0:0,1:0}});
     on('.cat',b=>g(b.dataset.c));on('#los',()=>g(ks[rnd(ks.length)].id));return}
   on('.cat',b=>{const id=b.dataset.c,i=U.off.indexOf(id);i<0?U.off.push(id):U.off.splice(i,1);b.classList.toggle('off',i<0);zapU();ile()});
+  const wsz=off=>{U.off=off?ks.map(c=>c.id):[];zapU();app.querySelectorAll('.cat').forEach(b=>b.classList.toggle('off',off));ile()};
+  on('#wsz',()=>wsz(false));on('#zad',()=>wsz(true));
   const ile=()=>{const z=ks.filter(c=>!U.off.includes(c.id)).length;$('#go').disabled=z<4;$('#go').textContent=z<4?'Włącz co najmniej 4 kategorie':'Na podłogę'};ile();
   on('#go',()=>{const f=()=>{nowaGra();podloga(true)};if(!G)return f();
     const v=arkusz('<h2>Zacząć od nowa?</h2><p>Trwająca gra przepadnie.</p><button class="btn main" id="t">Zacznij nową</button><button class="btn" id="n">Zostaw starą</button>');on('#t',f,v);on('#n',v.zamknij,v)});
@@ -205,7 +218,8 @@ async function koniec(){
   const {o,k}=D,pr=D.akt,wy=1-pr,x=D.q[D.i],ok=D.ok,zost=D.czas[wy];D.f='koniec';dz.koniec();wibr(400);
   $('.pauza').remove();if(!$('.odp'))pasek(x.a,'zle','Koniec czasu');
   const t=tok;await wait(1700);if(t!==tok)return;
-  const W=o.p[wy],P=o.p[pr];let tekst,flip;
+  const W=o.p[wy],P=o.p[pr];let tekst,flip,mecz=false;
+  if(o.szybki){o.wynik[W]++;mecz=o.wynik[W]>=U.mecz}
   if(!o.szybki&&!o.final){ // wynik zapisujemy od razu, żeby zamknięcie apki nic nie zepsuło
     G.nr++;G.wygr[W]++;G.byly=[...G.byly,o.kat].slice(-12);
     flip=wy===0?o.pole:o.z;const stara=kat(G.pola[flip].k).n;
@@ -213,13 +227,14 @@ async function koniec(){
     tekst=wy===0?`Przejmuje pole „${esc(k.n)}”.`:`Obrona udana. Zabiera pole „${esc(stara)}”.`;
     kolejny();zapG();
   }
-  const v=arkusz(`<h2 class="ctr" style="font-size:44px;color:${KOL[W]}">Wygrywa ${esc(o.im[W])}</h2>
+  const v=arkusz(`<h2 class="ctr" style="font-size:44px;color:${KOL[W]}">${mecz&&U.mecz>1?'Mecz wygrywa':'Wygrywa'} ${esc(o.im[W])}</h2>
+  ${o.szybki&&U.mecz>1?`<p class="ctr bc" style="font-size:30px">${esc(o.im[W])} ${o.wynik[W]} : ${o.wynik[P]} ${esc(o.im[P])}</p>`:''}
   ${tekst?`<p class="ctr" style="font-size:18px">${tekst}</p>`:''}
   <div class="vs"><div style="${col(W)}">${ok[wy]}</div>trafień<div style="${col(P)}">${ok[pr]}</div></div>
   <p class="ctr dim">W zapasie zostało ${fmt(zost)} s</p>
-  <button class="btn main" id="d">${o.szybki?'Rewanż':'Dalej'}</button>${o.szybki?'<button class="btn" id="i">Inna kategoria</button>':''}`,false);
+  <button class="btn main" id="d">${o.szybki?(mecz?'Rewanż':'Następna runda'):'Dalej'}</button>${o.szybki?`<button class="btn" id="i">${mecz?'Inna kategoria':'Zakończ mecz'}</button>`:''}`,false);
   v.dataset.staly=1;D=null;dz.wygr();
-  if(o.szybki){wstecz=()=>ustaw(true);delete v.dataset.staly;v.zamknij=()=>ustaw(true);on('#d',()=>pojedynek({...o,p:[...o.p].reverse()}),v);on('#i',()=>ustaw(true),v)}
+  if(o.szybki){wstecz=()=>ustaw(true);delete v.dataset.staly;v.zamknij=()=>ustaw(true);on('#d',()=>pojedynek({...o,p:[P,W],wynik:mecz?{0:0,1:0}:o.wynik}),v);on('#i',()=>ustaw(true),v)}
   else if(o.final)on('#d',()=>wygrana(W),v);
   else on('#d',()=>sprawdz(flip),v);
 }

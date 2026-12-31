@@ -133,3 +133,11 @@ ol{padding-left:22px;display:flex;flex-direction:column;gap:11px;font-size:17px}
 .cred{font-size:12px;color:var(--dim);line-height:1.5;user-select:text;overflow-wrap:anywhere}
 @media (max-height:640px){.clk{font-size:46px}.dob{min-height:66px}.logo i{font-size:12vw}.logo{margin:0}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+/* wybór kategorii */
+[hidden]{display:none!important}
+.grupa h4{font:600 18px BC;color:var(--dim);margin:16px 0 8px}
+details{background:var(--bg2);border-radius:12px}
+summary{padding:14px;font:600 19px/1.1 BC;cursor:pointer}
+.srodek{padding:4px 14px 16px;display:flex;flex-direction:column;gap:20px}
+.srodek input[type=text],.srodek .seg{background:#3a2c78}
+.maly{background:var(--bg2);border-radius:10px;padding:13px 6px;font:600 18px/1 BC}
