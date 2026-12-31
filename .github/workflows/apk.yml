@@ -1,0 +1,33 @@
+name: APK
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', 'content/teksty.txt', 'content/kraje.json', '*.gradle', 'klucz/**', 'tools/zbuduj_dane.py', '.github/workflows/apk.yml']
+  workflow_run:
+    workflows: ['Zdjęcia']
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: apk
+  cancel-in-progress: true
+jobs:
+  buduj:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.11.1' }
+      - run: python3 tools/zbuduj_dane.py
+      - run: gradle --no-daemon :app:assembleRelease
+      - name: Wydanie
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="v1.${GITHUB_RUN_NUMBER}"
+          cp app/build/outputs/apk/release/app-release.apk Podloga.apk
+          gh release create "$V" Podloga.apk --target "$(git rev-parse HEAD)" --title "Podłoga ${V#v}" --notes "Pobierz Podloga.apk i otwórz na telefonie."
