@@ -11,6 +11,7 @@ const col=i=>`--c:${KOL[i]};--s:${CIEN[i]}`;
 const pola=n=>n===1?'1 pole':(n%10>1&&n%10<5&&(n%100<10||n%100>20))?n+' pola':n+' pól';
 
 const U=Object.assign({imiona:['',''],plansza:'3x4',czas:45,limit:10,miejsca:'naprz',off:[],dzwiek:true,mecz:1},load('ustawienia',{}));
+if(!U.v18){U.v18=true;if(!U.off.includes('dorosli'))U.off.push('dorosli')} // 18+ na podłodze trzeba świadomie włączyć
 const zapU=()=>save('ustawienia',U);
 let G=load('gra',null), D=null, wlasne=[], tok=0;
 const zapG=()=>save('gra',G);
@@ -54,7 +55,7 @@ function start(){
 const seg=(k,opts)=>`<div class="seg" data-k="${k}">${opts.map(([v,n])=>`<button data-v="${v}" class="${String(U[k])===String(v)?'on':''}">${n}</button>`).join('')}</div>`;
 const norm=t=>t.toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function siatka(ks,szybki){
-  const gr=[['Moje talie',c=>wlasne.includes(c)],['Obrazki',c=>!wlasne.includes(c)&&c.k==='foto'],['Podpowiedzi',c=>!wlasne.includes(c)&&c.k!=='foto']];
+  const gr=[['Moje talie',c=>wlasne.includes(c)],['Obrazki',c=>!wlasne.includes(c)&&c.k==='foto'],['Podpowiedzi',c=>!wlasne.includes(c)&&c.k!=='foto'&&c.id!=='dorosli'],['18+',c=>c.id==='dorosli']];
   return `<input type="text" id="szuk" placeholder="Szukaj kategorii" aria-label="Szukaj kategorii">
   ${gr.map(([n,f])=>[n,ks.filter(f)]).filter(g=>g[1].length).map(([n,k])=>`<div class="grupa"><h4>${n}</h4><div class="cats">${k.map(c=>`<button class="cat ${!szybki&&U.off.includes(c.id)?'off':''}" data-c="${esc(c.id)}"><span>${esc(c.e)}</span>${esc(c.n)}</button>`).join('')}</div></div>`).join('')}
   <p class="note ctr" id="brak" hidden>Nie ma takiej kategorii.</p>`;
@@ -83,9 +84,9 @@ function ustaw(szybki,otw){
   on('.seg button',b=>{const k=b.parentNode.dataset.k,v=b.dataset.v;U[k]=isNaN(v)?v:+v;zapU();b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));opis()});
   on('#dod',()=>{U.imiona.push('');zapU();ustaw(false)});on('[data-u]',b=>{U.imiona.splice(+b.dataset.u,1);zapU();ustaw(false)});
   if(szybki){const g=id=>zapowiedz({kat:id,p:[0,1],im:[imie(0),imie(1)],szybki:true,wynik:{0:0,1:0}});
-    on('.cat',b=>g(b.dataset.c));on('#los',()=>g(ks[rnd(ks.length)].id));return}
+    on('.cat',b=>g(b.dataset.c));on('#los',()=>{const l=ks.filter(c=>c.id!=='dorosli');g(l[rnd(l.length)].id)});return}
   on('.cat',b=>{const id=b.dataset.c,i=U.off.indexOf(id);i<0?U.off.push(id):U.off.splice(i,1);b.classList.toggle('off',i<0);zapU();ile()});
-  const wsz=off=>{U.off=off?ks.map(c=>c.id):[];zapU();app.querySelectorAll('.cat').forEach(b=>b.classList.toggle('off',off));ile()};
+  const wsz=off=>{U.off=off?ks.map(c=>c.id):['dorosli'];zapU();app.querySelectorAll('.cat').forEach(b=>b.classList.toggle('off',U.off.includes(b.dataset.c)));ile()};
   on('#wsz',()=>wsz(false));on('#zad',()=>wsz(true));
   const ile=()=>{const z=ks.filter(c=>!U.off.includes(c.id)).length;$('#go').disabled=z<4;$('#go').textContent=z<4?'Włącz co najmniej 4 kategorie':'Na podłogę'};ile();
   on('#go',()=>{const f=()=>{nowaGra();podloga(true)};if(!G)return f();

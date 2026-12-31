@@ -106,8 +106,8 @@ def main():
                 bg = Image.new('RGBA', im.size, 'white')
                 im = Image.alpha_composite(bg, im)
             im = im.convert('RGB')
-            im.thumbnail((720, 720))
-            im.save(os.path.join(OUT, k + '.webp'), quality=72, method=6)
+            im.thumbnail((640, 640))
+            im.save(os.path.join(OUT, k + '.webp'), quality=66, method=6)
         except Exception as e:
             bad.append(f'{t} ({e})')
             continue
