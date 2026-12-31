@@ -1,6 +1,6 @@
 # Podłoga
 
-Gra na Androida dla 2–4 osób na jednym telefonie, inspirowana teleturniejem „The Floor”.
+Gra na Androida dla 1–4 osób, inspirowana teleturniejem „The Floor”.
 Pojedynki na kategorie z zegarem, przejmowanie pól, własne talie ze zdjęć z telefonu. Działa bez internetu (internet służy tylko do sprawdzania nowej wersji), także na dwóch telefonach w jednej sieci Wi-Fi.
 
 **Instalacja:** pobierz `Podloga.apk` z [ostatniego wydania](../../releases/latest).
@@ -12,7 +12,7 @@ Pojedynki na kategorie z zegarem, przejmowanie pól, własne talie ze zdjęć z 
 | Kategorie tekstowe | `content/teksty.txt` (`Podpowiedź=Odpowiedź`) |
 | Kategorie ze zdjęciami | `content/zdjecia.txt` (`Odpowiedź=Tytuł z angielskiej Wikipedii` albo `=File:Nazwa.jpg`) |
 | Poziomy trudności | `content/poziomy.json` (`1` łatwe, `3` trudne, reszta normalna) |
-| Gra | `app/src/main/assets/`: `gra.js`, `dodatki.js` (statystyki, talie, wersja), `siec.js` (dwa telefony), `styl.css` |
+| Gra | `app/src/main/assets/`: `gra.js`, `dodatki.js` (statystyki, talie, wersja), `solo.js` (gra dla jednej osoby), `siec.js` (dwa telefony), `styl.css` |
 
 Po wypchnięciu na `main` GitHub Actions dociąga brakujące zdjęcia, buduje APK i robi wydanie.
 

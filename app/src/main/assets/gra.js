@@ -11,7 +11,10 @@ const col=i=>`--c:${KOL[i]};--s:${CIEN[i]}`;
 const pola=n=>n===1?'1 pole':(n%10>1&&n%10<5&&(n%100<10||n%100>20))?n+' pola':n+' pól';
 
 const U=Object.assign({imiona:['',''],plansza:'3x4',czas:45,limit:10,miejsca:'naprz',off:[],dzwiek:true,mecz:1,poziom:'norm',bonusy:true},load('ustawienia',{}));
-if(!U.v18){U.v18=true;if(!U.off.includes('dorosli'))U.off.push('dorosli')} // 18+ na podłodze trzeba świadomie włączyć
+const dor=id=>id==='dorosli'||id.startsWith('d18_'), DOR=window.DANE.map(c=>c.id).filter(dor);
+// 18+ na podłodze trzeba świadomie włączyć; każda nowa taka kategoria startuje wyłączona
+U.znane18=U.znane18||(U.v18?['dorosli']:[]);DOR.forEach(id=>{if(!U.znane18.includes(id)){U.znane18.push(id);if(!U.off.includes(id))U.off.push(id)}});
+for(const [k,v] of Object.entries({odp:'abc',bot:'sredni',czasSolo:60}))U[k]??=v;
 const zapU=()=>save('ustawienia',U);
 let G=load('gra',null), D=null, wlasne=[], tok=0;
 const zapG=()=>{if(!N?.gosc)save('gra',G)};
@@ -50,9 +53,9 @@ function start(){
   ekran(`<div class="scr home"><div><div class="logo" aria-label="Podłoga">${kom.map((x,i)=>`<i class="${kl[i]}" style="--d:${i*.7}s">${x}</i>`).join('')}</div>
   </div>
   <div class="stack"><div id="nowsza"></div>${G?'<button class="btn main" id="wroc">Wróć do gry</button>':''}
-  <button class="btn ${G?'':'main'}" id="nowa">Nowa gra</button><button class="btn" id="szybki">Szybka gra, jedna kategoria</button><button class="btn" id="dwa">Gra na dwóch telefonach</button>
+  <button class="btn ${G?'':'main'}" id="nowa">Nowa gra</button><button class="btn" id="szybki">Szybka gra, jedna kategoria</button><button class="btn" id="solo">Gra solo</button><button class="btn" id="dwa">Gra na dwóch telefonach</button>
   <div class="two"><button class="btn" id="talie">Moje talie</button><button class="btn" id="stat">Statystyki</button></div><button class="link" id="jak">Jak grać</button></div></div>`,null);
-  on('#dwa',ekranSieci);on('#stat',statystyki);nowaWersja();
+  on('#solo',ekranSolo);on('#dwa',ekranSieci);on('#stat',statystyki);nowaWersja();
   on('#wroc',podloga);on('#nowa',()=>ustaw(false));on('#szybki',()=>ustaw(true));on('#talie',talie);on('#jak',jak);
 }
 
@@ -61,21 +64,22 @@ const dom=()=>N?poczekalnia():start();
 const seg=(k,opts)=>`<div class="seg" data-k="${k}">${opts.map(([v,n])=>`<button data-v="${v}" class="${String(U[k])===String(v)?'on':''}">${n}</button>`).join('')}</div>`;
 const norm=t=>t.toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function siatka(ks,szybki){
-  const gr=[['Moje talie',c=>wlasne.includes(c)],['Obrazki',c=>!wlasne.includes(c)&&c.k==='foto'],['Podpowiedzi',c=>!wlasne.includes(c)&&c.k!=='foto'&&c.id!=='dorosli'],['18+',c=>c.id==='dorosli']];
+  const gr=[['Moje talie',c=>wlasne.includes(c)],['Obrazki',c=>!wlasne.includes(c)&&c.k==='foto'],['Podpowiedzi',c=>!wlasne.includes(c)&&c.k!=='foto'&&!dor(c.id)],['18+',c=>dor(c.id)]];
   return `<input type="text" id="szuk" placeholder="Szukaj kategorii" aria-label="Szukaj kategorii">
   ${gr.map(([n,f])=>[n,ks.filter(f)]).filter(g=>g[1].length).map(([n,k])=>`<div class="grupa"><h4>${n}</h4><div class="cats">${k.map(c=>`<button class="cat ${!szybki&&U.off.includes(c.id)?'off':''}" data-c="${esc(c.id)}"><span>${esc(c.e)}</span>${esc(c.n)}</button>`).join('')}</div></div>`).join('')}
   <p class="note ctr" id="brak" hidden>Nie ma takiej kategorii.</p>`;
 }
 function szukaj(){$('#szuk').addEventListener('focus',e=>setTimeout(()=>e.target.scrollIntoView({block:'start'}),300));$('#szuk').addEventListener('input',e=>{const q=norm(e.target.value.trim());let ile=0;
   app.querySelectorAll('.grupa').forEach(g=>{let w=0;g.querySelectorAll('.cat').forEach(b=>{const t=norm(b.textContent).includes(q);b.hidden=!t;w+=t});g.hidden=!w;ile+=w});$('#brak').hidden=ile>0})}
-function ustaw(szybki,otw){
-  const n=szybki?2:U.imiona.length, ks=wszystkie();if(N)N.wyslij({t:'czekaj'});
-  const gracze=`${N?'':`<section><h3>Gracze</h3>${[...Array(n)].map((_,i)=>`<div class="name"><b style="background:${KOL[i]}"></b><input type="text" maxlength="12" data-i="${i}" placeholder="Gracz ${i+1}" value="${esc(U.imiona[i]||'')}">${!szybki&&i>1?`<button class="x" data-u="${i}" aria-label="Usuń gracza">✕</button>`:''}</div>`).join('')}
-  ${!szybki&&n<4?'<button class="link" id="dod">Dodaj gracza</button>':''}</section>
-  <section><h3>Jak siedzicie?</h3>${seg('miejsca',[['naprz','Naprzeciwko'],['obok','Obok siebie']])}<p class="note" id="mn"></p></section>`}
+function ustaw(szybki,otw,bot){
+  const wroc=bot?ekranSolo:dom;
+  const n=szybki?2:bot?1:U.imiona.length, ks=wszystkie();if(N)N.wyslij({t:'czekaj'});
+  const gracze=`${N?'':`<section><h3>${bot?'Twoje imię':'Gracze'}</h3>${[...Array(n)].map((_,i)=>`<div class="name"><b style="background:${KOL[i]}"></b><input type="text" maxlength="12" data-i="${i}" placeholder="Gracz ${i+1}" value="${esc(U.imiona[i]||'')}">${!szybki&&i>1?`<button class="x" data-u="${i}" aria-label="Usuń gracza">✕</button>`:''}</div>`).join('')}
+  ${!szybki&&!bot&&n<4?'<button class="link" id="dod">Dodaj gracza</button>':''}</section>
+  ${bot?`<section><h3>Komputer</h3>${seg('bot',[['slaby','Słaby'],['sredni','Średni'],['mocny','Mocny']])}</section>${segOdp()}`:`<section><h3>Jak siedzicie?</h3>${seg('miejsca',[['naprz','Naprzeciwko'],['obok','Obok siebie']])}<p class="note" id="mn"></p></section>`}`}
   <section><h3>Czas na pojedynek</h3>${seg('czas',[[30,'30 s'],[45,'45 s'],[60,'60 s']])}</section>`;
   const trud=`<section><h3>Poziom</h3>${seg('poziom',[['latwe','Łatwy'],['norm','Normalny'],['trudne','Trudny'],['mix','Mieszany']])}</section>`;
-  ekran(`<div class="scr"><div class="top"><button class="ico" id="b" aria-label="Wstecz">←</button><h2>${szybki?'Szybka gra':'Nowa gra'}</h2>
+  ekran(`<div class="scr"><div class="top"><button class="ico" id="b" aria-label="Wstecz">←</button><h2>${szybki?'Szybka gra':bot?'Podłoga z komputerem':'Nowa gra'}</h2>
   <button class="ico" id="dz" aria-label="Dźwięk">${U.dzwiek?'🔊':'🔇'}</button></div><div class="scroll">
   ${szybki?`<section><h3>Gramy do</h3>${seg('mecz',[[1,'1 wygranej'],[2,'2 wygranych'],[3,'3 wygranych']])}</section>${trud}
   <details ${otw?'open':''}><summary>${N?'Czas':'Gracze, czas i miejsca'}</summary><div class="srodek">${gracze}</div></details>
@@ -83,21 +87,22 @@ function ustaw(szybki,otw){
   :`${gracze}${trud}<section><h3>Podłoga</h3>${seg('plansza',[['3x3','3 × 3'],['3x4','3 × 4'],['4x4','4 × 4'],['4x5','4 × 5']])}</section>
   <section><h3>Koniec gry</h3>${seg('limit',[[6,'6 pojedynków'],[10,'10'],[16,'16'],[0,'cała podłoga']])}</section>
   <section><h3>Bonusy</h3>${seg('bonusy',[['true','Włączone'],['false','Wyłączone']])}<p class="note">Pola z ⭐ kryją niespodziankę dla atakującego. Trzy wygrane z rzędu dają 5 sekund więcej w następnym pojedynku.</p></section>
-  <section><h3>Kategorie</h3><p class="note" style="margin:-4px 0 10px">Stuknij, żeby wyłączyć te, których nie chcecie.</p><div class="two" style="margin-bottom:10px"><button class="maly" id="wsz">Włącz wszystkie</button><button class="maly" id="zad">Wyłącz wszystkie</button></div>${siatka(ks,false)}</section>`}
-  </div>${szybki?'':'<button class="btn main" id="go">Na podłogę</button>'}</div>`,dom);
+  <section><h3>Kategorie</h3><p class="note" style="margin:-4px 0 10px">Stuknij, żeby wyłączyć te, których nie chcecie.</p><div class="two" style="margin-bottom:10px"><button class="maly" id="wsz">Włącz wszystkie</button><button class="maly" id="zad">Wyłącz wszystkie</button></div><button class="maly" id="d18" style="width:100%;margin-bottom:10px">🔞 Włącz lub wyłącz 18+</button>${siatka(ks,false)}</section>`}
+  </div>${szybki?'':'<button class="btn main" id="go">Na podłogę</button>'}</div>`,wroc);
   szukaj();
   const opis=()=>{const m=$('#mn');if(m)m.textContent=U.miejsca==='naprz'?'Telefon leży między Wami i sam obraca się do zgadującego. Druga osoba widzi odpowiedź i zatwierdza.':'Patrzycie na jeden ekran. Odpowiedź pokazuje się po przytrzymaniu paska.'};
-  opis();on('#b',dom);on('#dz',b=>{U.dzwiek=!U.dzwiek;b.textContent=U.dzwiek?'🔊':'🔇';zapU();dz.pop()});
+  opis();on('#b',wroc);on('#dz',b=>{U.dzwiek=!U.dzwiek;b.textContent=U.dzwiek?'🔊':'🔇';zapU();dz.pop()});
   app.querySelectorAll('.name input').forEach(i=>i.addEventListener('input',()=>{U.imiona[+i.dataset.i]=i.value;zapU()}));
   on('.seg button',b=>{const k=b.parentNode.dataset.k,v=b.dataset.v;U[k]=v==='true'?true:v==='false'?false:isNaN(v)?v:+v;zapU();b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));opis()});
   on('#dod',()=>{U.imiona.push('');zapU();ustaw(false)});on('[data-u]',b=>{U.imiona.splice(+b.dataset.u,1);zapU();ustaw(false)});
   if(szybki){const g=id=>zapowiedz({kat:id,p:[0,1],im:N?N.im:[imie(0),imie(1)],szybki:true,wynik:{0:0,1:0}});
-    on('.cat',b=>g(b.dataset.c));on('#los',()=>{const l=ks.filter(c=>c.id!=='dorosli');g(l[rnd(l.length)].id)});return}
+    on('.cat',b=>g(b.dataset.c));on('#los',()=>{const l=ks.filter(c=>!dor(c.id));g(l[rnd(l.length)].id)});return}
   on('.cat',b=>{const id=b.dataset.c,i=U.off.indexOf(id);i<0?U.off.push(id):U.off.splice(i,1);b.classList.toggle('off',i<0);zapU();ile()});
-  const wsz=off=>{U.off=off?ks.map(c=>c.id):['dorosli'];zapU();app.querySelectorAll('.cat').forEach(b=>b.classList.toggle('off',U.off.includes(b.dataset.c)));ile()};
-  on('#wsz',()=>wsz(false));on('#zad',()=>wsz(true));
+  const wsz=off=>{U.off=off?ks.map(c=>c.id):[...DOR];odsw()};
+  const odsw=()=>{zapU();app.querySelectorAll('.cat').forEach(b=>b.classList.toggle('off',U.off.includes(b.dataset.c)));ile()};
+  on('#d18',()=>{const wl=DOR.some(id=>U.off.includes(id));U.off=U.off.filter(id=>!dor(id));if(!wl)U.off.push(...DOR);odsw()});on('#wsz',()=>wsz(false));on('#zad',()=>wsz(true));
   const ile=()=>{const z=ks.filter(c=>!U.off.includes(c.id)).length;$('#go').disabled=z<4;$('#go').textContent=z<4?'Włącz co najmniej 4 kategorie':'Na podłogę'};ile();
-  on('#go',()=>{const f=()=>{nowaGra();podloga(true)};if(!G)return f();
+  on('#go',()=>{const f=()=>{nowaGra(bot);podloga(true)};if(!G)return f();
     const v=arkusz('<h2>Zacząć od nowa?</h2><p>Trwająca gra przepadnie.</p><button class="btn main" id="t">Zacznij nową</button><button class="btn" id="n">Zostaw starą</button>');on('#t',f,v);on('#n',v.zamknij,v)});
 }
 
@@ -108,9 +113,10 @@ function nowaKat(){
   if(!w.length)w=pula.filter(k=>!na.includes(k));if(!w.length)w=pula;
   return w[rnd(w.length)];
 }
-function nowaGra(){
-  const [c,r]=U.plansza.split('x').map(Number),im=imionaGry(),n=im.length;
+function nowaGra(bot){
+  const [c,r]=U.plansza.split('x').map(Number),im=bot?[U.imiona[0]?.trim()||'Ty','Komputer']:imionaGry(),n=im.length;
   G={im,c,r,pola:[],byly:[],nr:0,limit:U.limit,wygr:Array(n).fill(0),tura:0,bonusy:U.bonusy,plus:Array(n).fill(0),seria:Array(n).fill(0)};
+  if(bot)G.bot=1;
   const kol=shuf([...Array(n).keys()]);
   const wl=shuf([...Array(c*r)].map((_,i)=>kol[i%n]));
   for(let i=0;i<c*r;i++)G.pola.push({w:wl[i],k:nowaKat()});
@@ -124,14 +130,14 @@ const cel=i=>G.pola[i].w!==G.tura&&sas(i).some(j=>G.pola[j].w===G.tura);
 async function podloga(losuj,flip){
   losuj=losuj===true;
   if(N&&!N.gosc)N.wyslij({t:'podloga',G,losuj,flip,kat:N.opisy(G.pola.map(p=>p.k))});
-  const moja=!N||G.tura===N.ja, wyjdz=N?pytajRozlacz:start;
+  const boci=G.bot===G.tura, moja=!boci&&(!N||G.tura===N.ja), wyjdz=N?pytajRozlacz:start;
   ekran(`<div class="scr floor"><div class="top" style="min-height:0"><div class="scores" style="flex:1">${G.im.map((n,i)=>`<div class="score ${i===G.tura&&!losuj?'on':''} ${ma(i)?'':'dead'}" style="${col(i)}"><span>${esc(n)}</span><b>${ma(i)}</b></div>`).join('')}</div>
   <button class="ico" id="menu" aria-label="Menu">☰</button></div>
   <div class="say" id="say"></div>
   <div class="board c${G.c}" style="grid-template-columns:repeat(${G.c},minmax(0,1fr));grid-template-rows:repeat(${G.r},minmax(0,1fr))">
   ${G.pola.map((p,i)=>{const k=kat(p.k);return `<button class="tile ${p.w===G.tura?'mine':''} ${cel(i)?'cel':''} ${i===flip?'flip':''}" data-i="${i}" style="${col(p.w)}">${p.g?'<i class="gw">⭐</i>':''}<span>${esc(k.e)}</span>${esc(k.n)}</button>`}).join('')}</div>
   <p class="dim ctr" style="font-size:14px;padding-top:4px">${G.limit?`Pojedynek ${Math.min(G.nr+1,G.limit)} z ${G.limit}`:`Pojedynek ${G.nr+1}`}${N?`, grasz jako ${esc(G.im[N.ja])}`:''}</p></div>`,wyjdz);
-  on('#menu',()=>{const v=arkusz(`<h2>Przerwa</h2><button class="btn main" id="d">Gramy dalej</button>${N?.gosc?'':'<button class="btn" id="z">Zakończ i policz pola</button>'}<button class="btn" id="m">${N?'Rozłącz telefony':'Wyjdź do menu'}</button><p class="note ctr">Gra się zapisuje, możecie wrócić później.</p>`);
+  on('#menu',()=>{const v=arkusz(`<h2>Przerwa</h2><button class="btn main" id="d">Gramy dalej</button>${N?.gosc?'':'<button class="btn" id="z">Zakończ i policz pola</button>'}<button class="btn" id="m">${N?'Rozłącz telefony':'Wyjdź do menu'}</button><p class="note ctr">Gra się zapisuje, możesz wrócić później.</p>`);
     on('#d',v.zamknij,v);on('#m',()=>{v.remove();wyjdz()},v);on('#z',()=>{G.limit=G.nr;zapG();sprawdz()},v)});
   const t=tok, say=$('#say'), tiles=[...app.querySelectorAll('.tile')];
   if(losuj){say.textContent='Losujemy, kto zaczyna…';
@@ -142,6 +148,10 @@ async function podloga(losuj,flip){
   say.innerHTML=moja?`${esc(G.im[G.tura])}, wybierz pole, które atakujesz`:`${esc(G.im[G.tura])} wybiera pole do ataku`;
   const sr=G.seria?.[G.tura]>=2;if(sr)say.innerHTML+=`<br><small>${G.seria[G.tura]} wygrane z rzędu 🔥</small>`;
   $('.board').classList.add('pick');
+  if(boci){await wait(1100);if(t!==tok)return;while($('.veil')){await wait(300);if(t!==tok)return}
+    const c=G.pola.map((_,i)=>i).filter(cel),g=c.filter(i=>G.pola[i].g),i=(g.length&&Math.random()<.6?shuf(g):shuf(c))[0];
+    tiles[i].classList.add('flash');dz.pop();await wait(500);if(t!==tok)return;while($('.veil')){await wait(300);if(t!==tok)return}
+    return zapowiedz({...atak(i),przez:true})}
   on('.tile',b=>{const i=+b.dataset.i;if(!moja)return;
     if(!cel(i)){say.textContent=G.pola[i].w===G.tura?'To Twoje pole. Atakuj sąsiednie pole przeciwnika.':'To pole nie sąsiaduje z Twoim.';return}
     dz.pop();zapowiedz(atak(i))});
@@ -154,9 +164,9 @@ function zapowiedz(o){
   const v=arkusz(`<div class="big">${esc(k.e)}</div><h2 class="ctr" style="font-size:36px">${esc(k.n)}</h2><p class="ctr dim">${esc(k.q)}</p>
   <div class="vs"><div style="${col(a)}">${esc(o.im[a])}</div>kontra<div style="${col(b)}">${esc(o.im[b])}</div></div>
   ${[0,1].map(i=>plus(o,i)?`<p class="ctr">🔥 ${esc(o.im[o.p[i]])} ma ${plus(o,i)} s więcej</p>`:'').join('')}${o.pole!=null&&G.pola[o.pole].g?'<p class="ctr">⭐ Wygrany atak odsłoni niespodziankę</p>':''}
-  <p class="ctr">Zaczyna ${esc(o.im[a])}. ${N?'':U.miejsca==='naprz'?`${o.p[0]<o.p[1]||o.im.length>2?esc(o.im[a]):esc(o.im[b])} siedzi przy dolnej krawędzi telefonu.`:'Połóżcie telefon tak, żebyście oboje widzieli.'}</p>
-  <button class="btn main" id="s">Start</button>${o.final?'':'<button class="btn" id="n">Inny wybór</button>'}`,o.final?false:undefined);
-  if(o.final)v.dataset.staly=1;
+  <p class="ctr">${o.przez?'Komputer atakuje i zaczyna.':`Zaczyna ${esc(o.im[a])}.`} ${N||(G?.bot!=null&&!o.szybki)?'':U.miejsca==='naprz'?`${o.p[0]<o.p[1]||o.im.length>2?esc(o.im[a]):esc(o.im[b])} siedzi przy dolnej krawędzi telefonu.`:'Połóżcie telefon tak, żebyście oboje widzieli.'}</p>
+  <button class="btn main" id="s">Start</button>${o.final?'':o.przez?'<button class="btn" id="m">Wyjdź do menu</button>':'<button class="btn" id="n">Inny wybór</button>'}`,o.final||o.przez?false:undefined);
+  if(o.final||o.przez)v.dataset.staly=1;on('#m',start,v);
   on('#s',()=>pojedynek(o),v);on('#n',v.zamknij,v);
 }
 
@@ -176,8 +186,9 @@ function kolejka(k,pul){ // najpierw to, czego dawno nie było
 }
 function widziane(k,x){const w=load('widziane',{}),q=x.a+(x.x||x.i||'');if(x.wl)return;w[k.id]=[...(w[k.id]||[]).filter(y=>y!==q),q];save('widziane',w)}
 
+const naprzec=()=>!N&&!(D?.b>=0)&&U.miejsca==='naprz';
 function ekranDuel(){
-  const naprz=!N&&U.miejsca==='naprz',{o,k}=D;
+  const naprz=naprzec(),{o,k}=D;
   ekran(`<div id="duel" class="${naprz?'naprz':'obok'}"><div class="stage"></div><div class="odl"><div><p>${esc(k.e)} ${esc(k.n)}</p><b></b><p>Zaczyna ${esc(o.im[o.p[0]])}</p></div></div></div>`,pauza);
   const dolny=o.im.length>2?o.p[0]:Math.min(...o.p);
   D.obr=()=>naprz&&o.p[D.akt]!==dolny;
@@ -188,7 +199,7 @@ async function pojedynek(o){
   if(N?.gosc)return N.wyslij({t:'atak',pole:o.pole});
   const k=kat(o.kat),pul=pula(k);let q=kolejka(k,pul);
   if(N){q=q.slice(0,N.maks(k,q));await N.obrazy(q)}
-  D={o,k,pula:N?q:pul,q,i:0,nr:0,czas:[0,1].map(i=>(U.czas+plus(o,i))*1000),akt:0,f:'odl',ok:[0,0],pas:[0,0],zuz:[0,0],cofka:null,pasek:null};
+  D={o,k,pula:N?q:pul,q,i:0,nr:0,czas:[0,1].map(i=>(U.czas+plus(o,i))*1000),akt:0,f:'odl',ok:[0,0],pas:[0,0],zuz:[0,0],cofka:null,pasek:null,b:G?.bot!=null&&!o.szybki?o.p.indexOf(G.bot):-1};
   const d=D;if(N)N.wyslij({t:'start',o,k:{id:k.id,n:k.n,e:k.e,q:k.q,k:k.k},czas:D.czas});
   ekranDuel();const t=tok;rysuj();await odliczaj(t);if(t!==tok||d!==D)return;
   $('.odl').remove();widziane(k,D.q[0]);D.f='gra';D.ost=performance.now();stan();petla(t);
@@ -199,7 +210,7 @@ const zrodlo=x=>N?.obr?.get(x.i)||x.i;
 const fmt=ms=>ms>=10000?String(Math.ceil(ms/1000)):Math.max(0,ms/1000).toFixed(1).replace('.',',');
 const gotowy=x=>{const im=new Image();im.src=zrodlo(x);return im};
 function rysuj(){
-  const {o,k}=D,x=D.q[D.i],a=D.akt,b=1-a,naprz=!N&&U.miejsca==='naprz';D.pasek=null;D.nr++;
+  const {o,k}=D,x=D.q[D.i],a=D.akt,b=1-a,naprz=naprzec();D.pasek=null;D.nr++;
   $('#duel').classList.toggle('obr',!!D.obr());
   const tr=x.i?`<img src="${esc(zrodlo(x))}" alt="" draggable="false">`:`<div class="t ${k.k==='emoji'?'em':x.x.length<9?'l':x.x.length<32?'m':''}">${esc(x.x)}</div>`;
   const pic=`<div class="pic ${/^(flagi|mapy)/.test(x.i||'')?'kraj':''}">${tr}<button class="pauza" aria-label="Pauza">❚❚</button></div>`;
@@ -207,11 +218,12 @@ function rysuj(){
   const zeg=(i,on)=>`<div class="ja ${on?'on':''}" data-z="${i}" style="${col(o.p[i])}"><span>${esc(o.im[o.p[i]])}</span><span class="clk"></span></div>`;
   $('.stage').innerHTML=naprz
    ?`<div class="sad" style="${col(o.p[b])}"><div class="info"><b>${esc(x.a)}</b><span>${esc(o.im[o.p[b]])} <i style="font-style:normal" data-z="${b}"><span class="clk" style="font:inherit"></span></i> s</span></div>${dob}</div>${pic}<div class="bar">${zeg(a,1)}${pas}</div>`
-   :`<div class="clocks">${zeg(0,a===0)}${zeg(1,a===1)}</div>${pic}${!N?`<div class="peek">Przytrzymaj, żeby sprawdzić odpowiedź</div><div class="sad">${pas}${dob}</div>`
+   :`<div class="clocks">${zeg(0,a===0)}${zeg(1,a===1)}</div>${pic}${D.b===a?'<div class="peek mysli">Komputer myśli…</div>':D.b>=0?`<div class="odpb">${odpHTML(x,k,D.pula)}</div><div class="sad">${pas}</div>`:!N?`<div class="peek">Przytrzymaj, żeby sprawdzić odpowiedź</div><div class="sad">${pas}${dob}</div>`
    :o.p[a]===N.ja?`<div class="peek">Mów na głos, zatwierdza ${esc(o.im[o.p[b]])}</div><div class="sad">${pas}</div>`:`<div class="peek show odpw">${esc(x.a)}</div><div class="sad">${dob}</div>`}`;
   const klik=(s,f,m)=>{const e=$(s);if(e)e.onclick=()=>N?.gosc?N.wyslij({t:m,nr:D.nr}):f()};
-  $('.pauza').onclick=pauza;klik('.pas',pasuj,'pas');klik('.dob',dobrze,'dobrze');
-  const p=$('.peek');if(p&&!N){p.onpointerdown=()=>{p.textContent=x.a;p.classList.add('show')};p.onpointerup=p.onpointerleave=p.onpointercancel=()=>{p.textContent='Przytrzymaj, żeby sprawdzić odpowiedź';p.classList.remove('show')}}
+  $('.pauza').onclick=pauza;klik('.pas',()=>pasuj(),'pas');klik('.dob',dobrze,'dobrze');
+  if(D.b===a)D.botMs=mysliBot();else if(D.b>=0)podepnijOdp($('.odpb'),x,{odslon(){if(D.f!=='gra')return false;D.f='ocena';pasek(x.a);return true},wynik(ok){if(D.f==='ocena')D.f='gra';ok?dobrze():pasuj('Źle, 3 sekundy straty')},moze:()=>D.f==='gra'||D.f==='ocena'});
+  const p=$('.peek');if(p&&!N&&D.b<0){p.onpointerdown=()=>{p.textContent=x.a;p.classList.add('show')};p.onpointerup=p.onpointerleave=p.onpointercancel=()=>{p.textContent='Przytrzymaj, żeby sprawdzić odpowiedź';p.classList.remove('show')}}
   for(let j=1;j<4;j++){const n=D.q[(D.i+j)%D.q.length];if(n.i&&!n.im)n.im=gotowy(n)}
   zegary();stan();
 }
@@ -223,7 +235,8 @@ function petla(t){
     if(po<=0){D.czas[D.akt]=0;zegary();if(!N?.gosc)return koniec()}
     else if(D.f==='pas'&&N?.gosc)zegary();
     else if(D.f==='pas'&&(D.pasMs-=n-D.ost)<=0){D.f='gra';D.pasMs=0;nast();rysuj()}
-    else zegary()}
+    else zegary();
+    if(D.f==='gra'&&D.b===D.akt&&(D.botMs-=dt)<=0)Math.random()<BOT[U.bot].pas?pasuj('Komputer nie wie, 3 sekundy straty'):dobrze()}
   D.ost=n;requestAnimationFrame(()=>petla(t));
 }
 function nast(){D.i++;if(D.i>=D.q.length){const os=D.q[D.i-1];D.q=shuf(D.pula);if(D.q[0]===os)D.q.push(D.q.shift());D.i=0}widziane(D.k,D.q[D.i])}
@@ -233,10 +246,10 @@ async function dobrze(){
   if(D.f!=='gra')return;zapamietaj();D.f='zmiana';D.ok[D.akt]++;dz.ok();wibr(30);pasek(D.q[D.i].a);
   const t=tok,d=D;await wait(650);if(t!==tok||d!==D)return;
   D.akt=1-D.akt;nast();rysuj();
-  if(!N&&U.miejsca==='naprz'){await wait(300);if(t!==tok||d!==D)return}
+  if(naprzec()){await wait(300);if(t!==tok||d!==D)return}
   if(D.f==='zmiana')D.f='gra';else D.poPauzie='gra';stan();
 }
-function pasuj(){if(D.f!=='gra')return;zapamietaj();D.pas[D.akt]++;D.f='pas';D.pasMs=3000;dz.pas();wibr([20,40,20]);pasek(D.q[D.i].a,'zle','Pas, 3 sekundy straty')}
+function pasuj(op='Pas, 3 sekundy straty'){if(D.f!=='gra')return;zapamietaj();D.pas[D.akt]++;D.f='pas';D.pasMs=3000;dz.pas();wibr([20,40,20]);pasek(D.q[D.i].a,'zle',op)}
 function pauza(){
   if(!D||D.f==='odl'||D.f==='koniec'||D.f==='pauza')return;
   if(N?.gosc)return N.wyslij({t:'pauza'});
@@ -281,7 +294,7 @@ async function koniec(){
     if(ruch!=='ruch')kolejny();zapG();
   }
   const w={W,P,im:o.im,ok:[d.ok[wy],d.ok[pr]],zost,teksty,mecz,szybki:!!o.szybki,mdo:U.mecz,wynik:o.wynik,
-    rec:{k:k.id,n:k.n,g:[wy,pr].map((i,j)=>({im:o.im[o.p[i]],w:!j,ok:d.ok[i],pas:d.pas[i],ms:Math.round(d.zuz[i])}))}};
+    rec:d.b>=0?null:{k:k.id,n:k.n,g:[wy,pr].map((i,j)=>({im:o.im[o.p[i]],w:!j,ok:d.ok[i],pas:d.pas[i],ms:Math.round(d.zuz[i])}))}};
   poWyniku=a=>{
     if(o.szybki)return a==='i'?ustaw(true):pojedynek({...o,p:[P,W],wynik:mecz?{0:0,1:0}:o.wynik});
     o.final?wygrana(W):sprawdz(flip)};
@@ -314,11 +327,11 @@ function dogrywka(){
 const ekranRemisu=()=>ekran(`<div class="scr"><h1 style="font-size:60px;margin-top:8vh">Remis.<br>Dogrywka.</h1><p>Jeden pojedynek o całą podłogę.</p></div>`,N?pytajRozlacz:start);
 function wygrana(w){const g=G;G=null;zapG();if(N)N.wyslij({t:'wygrana',g,w});pokazWygrana(g,w)}
 function pokazWygrana(g,w){
-  zapiszGre(g.im,w);const m=g.pola.filter(p=>p.w===w).length;dz.wygr();wibr([80,60,80,60,200]);
+  g.bot!=null?zapiszBota(w!==g.bot):zapiszGre(g.im,w);const m=g.pola.filter(p=>p.w===w).length;dz.wygr();wibr([80,60,80,60,200]);
   ekran(`<div class="scr win" style="${col(w)}"><div style="margin-top:6vh"><p style="font-size:20px">Podłoga należy do</p><h1>${esc(g.im[w])}</h1></div>
   <div class="stack"><p style="font-size:19px">${g.im.map((n,i)=>`${esc(n)}: ${pola(g.pola.filter(p=>p.w===i).length)}, wygrane pojedynki: ${esc(g.wygr[i])}`).join('<br>')}</p>
   <button class="btn main" id="r">Jeszcze raz</button><button class="btn" id="m">Menu</button></div></div>`,dom);
-  on('#r',()=>N?.gosc?N.wyslij({t:'jeszcze'}):(nowaGra(),podloga(true)));on('#m',dom);
+  on('#r',()=>N?.gosc?N.wyslij({t:'jeszcze'}):(nowaGra(g.bot!=null),podloga(true)));on('#m',dom);
 }
 
 /* ---------- jak grać ---------- */

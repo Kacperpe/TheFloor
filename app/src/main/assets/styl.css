@@ -158,3 +158,24 @@ summary{padding:14px;font:600 19px/1.1 BC;cursor:pointer}
 .karta h3{font-size:28px;margin:0}
 .licz{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 8px}
 .licz b{font:800 25px/1 BC;display:block}.licz span{font-size:12px;line-height:1.2;display:block;color:var(--dim);margin-top:3px}
+/* gra solo */
+.tryb{display:flex;gap:15px;align-items:center;text-align:left;background:var(--bg2);border-radius:14px;padding:17px 15px}
+.tryb:active{background:#3a2c78}
+.tryb>span{font-size:38px;line-height:1;flex:none}
+.tryb b{font:800 25px/1.05 BC;display:block}.tryb p{font-size:15px;line-height:1.3;color:var(--dim);margin-top:3px}
+.tryb small{font:600 16px BC;color:var(--p2);display:block;margin-top:5px}
+.solo{height:100%;display:flex;flex-direction:column}
+.pasekq{display:flex;align-items:center;gap:12px;padding:10px 10px 0}
+#stanq{flex:1;display:flex;justify-content:space-between;align-items:center;font:800 25px/1 BC;font-variant-numeric:tabular-nums;padding-right:6px}
+#zegq{font-size:42px}
+#pyt{flex:1;min-height:0;display:flex;flex-direction:column}
+.katq{font:600 19px/1.15 BC;color:var(--dim);padding:10px 14px 0;text-align:center}
+.odpb{padding:0 10px 12px}
+.abcd{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.abcd button{background:var(--bg2);border-radius:12px;min-height:66px;padding:8px;font:800 19px/1.08 BC;overflow-wrap:anywhere;box-shadow:inset 0 0 0 2px var(--line)}
+.abcd .ok{background:#7be36a;color:#0f2b0a;box-shadow:none}
+.abcd .zle{background:var(--p0);color:var(--ink);box-shadow:none}
+.btn.tak{background:#7be36a;color:#0f2b0a;box-shadow:0 5px 0 #3f8e32;font-size:21px}
+.btn.nie{background:var(--p0);color:var(--ink);box-shadow:0 5px 0 #a83f31;font-size:21px}
+.odpb+.sad .pas{min-height:54px;font-size:22px}
+.mysli{padding:30px 12px;font-size:24px}

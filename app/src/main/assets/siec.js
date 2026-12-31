@@ -41,7 +41,7 @@ function polaczono(gosc){
     async obrazy(q){for(const x of q)if(x.wl&&x.i&&!this.obr.has(x.i)){const d=await naDane(await (await fetch(x.i)).blob());this.obr.set(x.i,d);this.wyslij({t:'obraz',i:x.i,d})}},
     koniec(){N=null;naSieci=null;D=null;S.zamknij();if(gosc)G=load('gra',null)}};
   naSieci=(typ,d)=>{
-    if(typ==='rozlaczono'||typ==='blad'){const byla=!gosc&&G;N?.koniec();start();return komunikat(byla?'Połączenie zerwane. Gra jest zapisana, możecie dokończyć ją na tym telefonie albo połączyć się znowu.':'Połączenie z drugim telefonem zerwane.')}
+    if(typ==='rozlaczono'||typ==='blad'){const byla=!gosc&&G&&G.bot==null;N?.koniec();start();return komunikat(byla?'Połączenie zerwane. Gra jest zapisana, możecie dokończyć ją na tym telefonie albo połączyć się znowu.':'Połączenie z drugim telefonem zerwane.')}
     if(typ!=='msg')return;let m;try{m=JSON.parse(d)}catch{return}
     if(m.t==='hej')return hej(m);if(!N?.im)return;(gosc?odGospodarza:odGoscia)(m)};
   N.wyslij({t:'hej',im:nazwaMoja(),v:WERSJA});
@@ -56,9 +56,9 @@ function pytajRozlacz(){if($('.veil'))return;const v=arkusz('<h2>Rozłączyć te
 function poczekalnia(){
   D=null;const on2=N.im[1-N.ja];
   if(N.gosc){ekran(`<div class="scr"><div class="top"><h2>Połączono</h2></div><h1 style="font-size:54px;margin-top:10vh">${esc(on2)} ustawia grę</h1><p class="dim">Zostaw ten ekran włączony. Gra pojawi się sama.</p></div>`,pytajRozlacz);return}
-  N.wyslij({t:'czekaj'});
+  N.wyslij({t:'czekaj'});const zap=G?.im.length===2&&G.bot==null;
   ekran(`<div class="scr"><div class="top"><button class="ico" id="b" aria-label="Rozłącz">←</button><h2>Połączono</h2></div><h1 style="font-size:54px;margin-top:8vh">Grasz z: ${esc(on2)}</h1><p class="dim">Ty ustawiasz grę na obu telefonach.</p>
-  <div class="stack" style="margin-top:auto">${G?.im.length===2?'<button class="btn main" id="w">Dokończ zapisaną grę</button>':''}<button class="btn ${G?.im.length===2?'':'main'}" id="n">Nowa gra</button><button class="btn" id="s">Szybka gra, jedna kategoria</button></div></div>`,pytajRozlacz);
+  <div class="stack" style="margin-top:auto">${zap?'<button class="btn main" id="w">Dokończ zapisaną grę</button>':''}<button class="btn ${zap?'':'main'}" id="n">Nowa gra</button><button class="btn" id="s">Szybka gra, jedna kategoria</button></div></div>`,pytajRozlacz);
   on('#b',pytajRozlacz);on('#w',()=>{G.im=N.im;zapG();sprawdz()});on('#n',()=>ustaw(false));on('#s',()=>ustaw(true));
 }
 
