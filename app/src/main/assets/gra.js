@@ -59,7 +59,7 @@ function siatka(ks,szybki){
   ${gr.map(([n,f])=>[n,ks.filter(f)]).filter(g=>g[1].length).map(([n,k])=>`<div class="grupa"><h4>${n}</h4><div class="cats">${k.map(c=>`<button class="cat ${!szybki&&U.off.includes(c.id)?'off':''}" data-c="${esc(c.id)}"><span>${esc(c.e)}</span>${esc(c.n)}</button>`).join('')}</div></div>`).join('')}
   <p class="note ctr" id="brak" hidden>Nie ma takiej kategorii.</p>`;
 }
-function szukaj(){$('#szuk').addEventListener('input',e=>{const q=norm(e.target.value.trim());let ile=0;
+function szukaj(){$('#szuk').addEventListener('focus',e=>setTimeout(()=>e.target.scrollIntoView({block:'start'}),300));$('#szuk').addEventListener('input',e=>{const q=norm(e.target.value.trim());let ile=0;
   app.querySelectorAll('.grupa').forEach(g=>{let w=0;g.querySelectorAll('.cat').forEach(b=>{const t=norm(b.textContent).includes(q);b.hidden=!t;w+=t});g.hidden=!w;ile+=w});$('#brak').hidden=ile>0})}
 function ustaw(szybki,otw){
   const n=szybki?2:U.imiona.length, ks=wszystkie();
