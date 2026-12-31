@@ -155,6 +155,12 @@
 "plik": "Eng Renault Twizy ZE.jpg",
 "t": "Renault Twizy"
 },
+"auta_d1f9a24b27": {
+"autor": "Damian B Oh",
+"lic": "CC BY-SA 4.0",
+"plik": "1988 VEB Sachenring Trabant P601S Beige (1 bearb Sp) (cropped).jpg",
+"t": "Trabant 601"
+},
 "auta_d38255dd7c": {
 "autor": "根川大橋 (Negawa Ohashi)",
 "lic": "CC BY-SA 4.0",
@@ -281,12 +287,6 @@
 "plik": "Gotland-Bottarve Museumshof 07.jpg",
 "t": "Bucket"
 },
-"dom_44f4adbccc": {
-"autor": "Alena",
-"lic": "CC BY 2.0",
-"plik": "Chapaticooking.jpg",
-"t": "Rolling pin"
-},
 "dom_483fed9c10": {
 "autor": "MONNIN Jacques",
 "lic": "CC BY-SA 3.0",
@@ -382,12 +382,6 @@
 "lic": "CC BY-SA 3.0",
 "plik": "Safety Pin.jpg",
 "t": "Safety pin"
-},
-"dom_ce742e6667": {
-"autor": "Unknown authorUnknown author",
-"lic": "Public domain",
-"plik": "Sewingmachine1.jpg",
-"t": "Sewing machine"
 },
 "dom_ced9a65c3d": {
 "autor": "",
@@ -490,6 +484,12 @@
 "lic": "CC BY-SA 4.0",
 "plik": "Flûte traversière.png",
 "t": "Western concert flute"
+},
+"instrumenty_5319b9199d": {
+"autor": "Fender_Stratocaster_004.JPG: Stra2caster derivative work: Atlantictire (talk)",
+"lic": "Public domain",
+"plik": "Fender Stratocaster 004-2.jpg",
+"t": "Fender Stratocaster"
 },
 "instrumenty_669c80c634": {
 "autor": "Ermell",
@@ -947,12 +947,6 @@
 "plik": "Port and lighthouse overnight storm with lightning in Port-la-Nouvelle.jpg",
 "t": "Lightning"
 },
-"kosmos_48c98cab78": {
-"autor": "Matúš Motlo",
-"lic": "CC BY-SA 4.0",
-"plik": "The Sun in white light.jpg",
-"t": "Sun"
-},
 "kosmos_4eb413b4e3": {
 "autor": "Hans Hillewaert",
 "lic": "CC BY-SA 4.0",
@@ -976,12 +970,6 @@
 "lic": "CC BY-SA 3.0",
 "plik": "Mercury Thermometer.jpg",
 "t": "Thermometer"
-},
-"kosmos_7106897246": {
-"autor": "Geobica",
-"lic": "Public domain",
-"plik": "Venus Mariner 10 true color.png",
-"t": "Venus"
 },
 "kosmos_7944f99ef1": {
 "autor": "Luc Viatour",
@@ -1085,12 +1073,6 @@
 "plik": "Yellowstone National Park (WY, USA), Old Faithful Geyser -- 2022 -- 2599.jpg",
 "t": "Geyser"
 },
-"kosmos_e4458dd128": {
-"autor": "Ardenau4",
-"lic": "CC0",
-"plik": "Uranus Voyager2 color calibrated.png",
-"t": "Uranus"
-},
 "kosmos_e4db16117e": {
 "autor": "Wikipedeon",
 "lic": "CC BY-SA 4.0",
@@ -1145,6 +1127,12 @@
 "plik": "Iris sanguinea cultivar, Wakehurst Place, UK - Diliff.jpg",
 "t": "Iris (plant)"
 },
+"kwiaty_312538adf1": {
+"autor": "belvedere04",
+"lic": "CC BY 4.0",
+"plik": "(Natural) Hydrangea macrophylla, Iwafune, Isumi, Chiba, Japan 2.jpg",
+"t": "Hydrangea macrophylla"
+},
 "kwiaty_37ede87208": {
 "autor": "kallerna",
 "lic": "CC BY-SA 4.0",
@@ -1156,12 +1144,6 @@
 "lic": "CC BY-SA 3.0",
 "plik": "Narcissus poeticus subsp. radiiflorus.1658.jpg",
 "t": "Narcissus (plant)"
-},
-"kwiaty_40be3c599d": {
-"autor": "Jacob Malcom",
-"lic": "CC BY-SA 4.0",
-"plik": "Hydrangea arborescens 139866012.jpg",
-"t": "Hydrangea"
 },
 "kwiaty_4bedc9f8ed": {
 "autor": "Percita at Flickr",
@@ -1210,12 +1192,6 @@
 "lic": "Public domain",
 "plik": "Taraxacum officinale - Köhler–s Medizinal-Pflanzen-135.jpg",
 "t": "Taraxacum officinale"
-},
-"kwiaty_794c59381b": {
-"autor": "",
-"lic": "CC BY-SA 3.0",
-"plik": "Monstera deliciosa2.jpg",
-"t": "Monstera deliciosa"
 },
 "kwiaty_7badddf11e": {
 "autor": "",
@@ -1439,6 +1415,12 @@
 "plik": "Mount Rushmore detail view (100MP).jpg",
 "t": "Mount Rushmore"
 },
+"miejsca_2a8e419fbe": {
+"autor": "TomasEE",
+"lic": "CC BY 3.0",
+"plik": "Oia sunset - panoramio (2).jpg",
+"t": "Oia, Greece"
+},
 "miejsca_2d15417307": {
 "autor": "Ek2030372672",
 "lic": "CC BY-SA 4.0",
@@ -1468,12 +1450,6 @@
 "lic": "CC BY-SA 4.0",
 "plik": "White House north and south sides.jpg",
 "t": "White House"
-},
-"miejsca_42dcb3184b": {
-"autor": "Pitichinaccio",
-"lic": "CC BY 3.0",
-"plik": "2011 Dimos Thiras.png",
-"t": "Santorini"
 },
 "miejsca_46bb37a3e8": {
 "autor": "Mfield, Matthew Field, http://www.photography.mattfield.com",
@@ -1793,12 +1769,6 @@
 "plik": "Caliper detail view.jpeg",
 "t": "Calipers"
 },
-"narzedzia_c69474c306": {
-"autor": "GH SA",
-"lic": "CC BY-SA 4.0",
-"plik": "GH-SA.jpg",
-"t": "Concrete mixer"
-},
 "narzedzia_ca1cce24f5": {
 "autor": "aTarom",
 "lic": "Public domain",
@@ -1829,29 +1799,11 @@
 "plik": "YX360TRF(Sanwa).JPG",
 "t": "Multimeter"
 },
-"narzedzia_e465319fa6": {
-"autor": "Stephencdickson",
-"lic": "CC BY-SA 4.0",
-"plik": "Selection of Pincers in a mock-up blacksmiths.png",
-"t": "Pincers (tool)"
-},
-"narzedzia_e9b6bbd367": {
-"autor": "BiblioArchives / LibraryArchives from Canada",
-"lic": "CC BY 2.0",
-"plik": "Two men loading hay onto a rack drawn by tractor (20886793451).jpg",
-"t": "Pitchfork"
-},
 "narzedzia_f0537d9559": {
 "autor": "Andrey Butko",
 "lic": "CC BY-SA 3.0",
 "plik": "2011-09-17. Кузнечный фестиваль в Донецке 286.jpg",
 "t": "Anvil"
-},
-"narzedzia_f40a56a15e": {
-"autor": "Bullenwächter",
-"lic": "CC BY 3.0",
-"plik": "Neolithic chisels 4100-2700 BC.jpg",
-"t": "Chisel"
 },
 "owoce_018b165e33": {
 "autor": "Coyau",
@@ -1864,6 +1816,18 @@
 "lic": "CC BY-SA 3.0",
 "plik": "Detroitdarkredbeets.png",
 "t": "Beetroot"
+},
+"owoce_152f428bb6": {
+"autor": "Asio otus",
+"lic": "CC BY-SA 3.0",
+"plik": "Lebensmittel-Galiamelone1-Asio.JPG",
+"t": "Galia melon"
+},
+"owoce_2270b4873e": {
+"autor": "Stephen Ausmus, USDA ARS",
+"lic": "Public domain",
+"plik": "ARS cucumber.jpg",
+"t": "Cucumber"
 },
 "owoce_2bda38b1be": {
 "autor": "Franz Eugen Köhler, Köhler's Medizinal-Pflanzen",
@@ -1888,6 +1852,12 @@
 "lic": "CC BY-SA 4.0",
 "plik": "Garden strawberry (Fragaria × ananassa) single2.jpg",
 "t": "Strawberry"
+},
+"owoce_3a0f02a055": {
+"autor": "Franz Eugen Köhler, Köhler's Medizinal-Pflanzen",
+"lic": "Public domain",
+"plik": "Cocos nucifera - Köhler–s Medizinal-Pflanzen-187.jpg",
+"t": "Coconut"
 },
 "owoce_4459b791a6": {
 "autor": "Elena Chochkova",
@@ -1973,11 +1943,11 @@
 "plik": "Mixed onions.jpg",
 "t": "Onion"
 },
-"owoce_88ea03003f": {
-"autor": "Rasbak at Dutch Wikipedia",
+"owoce_85cd2366c3": {
+"autor": "Softeis",
 "lic": "CC BY-SA 3.0",
-"plik": "Meloen vrucht met bloem.jpg",
-"t": "Cantaloupe"
+"plik": "Tomato je.jpg",
+"t": "Tomato"
 },
 "owoce_93b9778dd1": {
 "autor": "Kham Tran - www.khamtran.com",
@@ -2009,6 +1979,12 @@
 "plik": "Illustration Prunus persica clean no descr.jpg",
 "t": "Peach"
 },
+"owoce_9d80438402": {
+"autor": "Ragesoss",
+"lic": "CC BY-SA 3.0",
+"plik": "Ripe, ripening, and green blackberries.jpg",
+"t": "Blackberry"
+},
 "owoce_a2cb665f55": {
 "autor": "B.navez",
 "lic": "CC BY-SA 3.0",
@@ -2032,6 +2008,12 @@
 "lic": "CC BY 4.0",
 "plik": "Grapes, Rostov-on-Don, Russia.jpg",
 "t": "Grape"
+},
+"owoce_c46dcf10bb": {
+"autor": "Ivar Leidus",
+"lic": "CC BY-SA 4.0",
+"plik": "Oranges - whole-halved-segment.jpg",
+"t": "Orange (fruit)"
 },
 "owoce_c4c431fb7a": {
 "autor": "Amada44",
@@ -2062,6 +2044,12 @@
 "lic": "CC BY-SA 4.0",
 "plik": "Grapefruits - whole-halved-segments.jpg",
 "t": "Grapefruit"
+},
+"owoce_cd9830ae76": {
+"autor": "Scott Bauer, USDA ARS",
+"lic": "Public domain",
+"plik": "Patates.jpg",
+"t": "Potato"
 },
 "owoce_cf4c8275a9": {
 "autor": "The original Uploader was Oven Fresh at English Wikipedia",
@@ -2099,17 +2087,17 @@
 "plik": "Mangos - single and halved.jpg",
 "t": "Mango"
 },
+"owoce_fc6fae10db": {
+"autor": "TimothyPilgrim",
+"lic": "CC BY-SA 3.0",
+"plik": "Bananavarieties.jpg",
+"t": "Banana"
+},
 "pojazdy_0ba4d1aee6": {
 "autor": "Bain News Service",
 "lic": "Public domain",
 "plik": "Mark I series tank.jpg",
 "t": "Tank"
-},
-"pojazdy_13ee51f847": {
-"autor": "Sloop_Example.jpg: Original uploader was Kevin Murray at en.wikipedia derivative work: Malyszkz (talk)",
-"lic": "CC BY-SA 3.0",
-"plik": "Sloop Example.svg",
-"t": "Sailboat"
 },
 "pojazdy_1842cc6780": {
 "autor": "Thomas Philipp",
@@ -2201,6 +2189,12 @@
 "plik": "Abellio LT157 (LTZ1157) Holborn Viaduct 20.01.2024.jpg",
 "t": "Double-decker bus"
 },
+"pojazdy_5b66c0500f": {
+"autor": "© 2010 K. Krallis, SV1XV",
+"lic": "CC BY-SA 3.0",
+"plik": "20100225-Liebherr LTM 1200-5.jpg",
+"t": "Mobile crane"
+},
 "pojazdy_5ce2dbaa15": {
 "autor": "Shaun Greiner",
 "lic": "CC BY-SA 2.0",
@@ -2237,23 +2231,11 @@
 "plik": "SnowmobilesYellowstone.jpg",
 "t": "Snowmobile"
 },
-"pojazdy_8e3b1dafa9": {
-"autor": "Wilfredo R. Rodriguez H. edited by Gregory David Harington",
-"lic": "CC BY-SA 3.0",
-"plik": "Crane machine slewing platform.svg",
-"t": "Crane (machine)"
-},
 "pojazdy_8e6e8007b9": {
 "autor": "William Murphy",
 "lic": "CC BY-SA 2.0",
 "plik": "Dublin Fire Brigade Pump Ladder D32.jpg",
 "t": "Fire engine"
-},
-"pojazdy_930270e9dd": {
-"autor": "Harry Shipler",
-"lic": "Public domain",
-"plik": "1908StudeLimo.jpg",
-"t": "Limousine"
 },
 "pojazdy_93e0064aa2": {
 "autor": "LERK",
@@ -2303,6 +2285,12 @@
 "plik": "Tandem bike with double electric batteries.jpg",
 "t": "Tandem bicycle"
 },
+"pojazdy_d2307700a8": {
+"autor": "No machine-readable author provided. Gwicke~commonswiki assumed (based on copyright claims).",
+"lic": "Public domain",
+"plik": "Contender sailing dinghy.jpg",
+"t": "Dinghy sailing"
+},
 "pojazdy_d5838baf7a": {
 "autor": "ŠJů (cs:ŠJů)",
 "lic": "CC BY-SA 3.0",
@@ -2315,17 +2303,17 @@
 "plik": "Excavator Postiguet Beach 2.jpg",
 "t": "Excavator"
 },
-"pojazdy_e70ecaeeb0": {
-"autor": "Bdonjc",
-"lic": "CC BY-SA 4.0",
-"plik": "LA-City-Sanitation-trash-truck-1.jpg",
-"t": "Garbage truck"
-},
 "pojazdy_f746272ee2": {
 "autor": "Eduard Marmet",
 "lic": "CC BY-SA 3.0",
 "plik": "British Airways Concorde G-BOAC 03.jpg",
 "t": "Concorde"
+},
+"pojazdy_f7762d9826": {
+"autor": "Morio",
+"lic": "CC BY-SA 3.0",
+"plik": "McLaren MP4-4 front-right Honda Collection Hall.jpg",
+"t": "McLaren MP4/4"
 },
 "pojazdy_f863c59895": {
 "autor": "Oscar3kings",
@@ -3035,12 +3023,6 @@
 "plik": "Daifuku 1.jpg",
 "t": "Daifuku"
 },
-"slodycze_5a147bf145": {
-"autor": "Johan Bryggare",
-"lic": "CC BY-SA 2.0",
-"plik": "Mjuk pepparkaka med lingon.jpg",
-"t": "Gingerbread"
-},
 "slodycze_5c2dd58437": {
 "autor": "Michelle Naherny",
 "lic": "CC BY-SA 4.0",
@@ -3052,12 +3034,6 @@
 "lic": "CC BY-SA 4.0",
 "plik": "Farbenfrohe Lollipops, Austria.jpg",
 "t": "Lollipop"
-},
-"slodycze_62a91401ef": {
-"autor": "Bill Ebbesen",
-"lic": "CC BY-SA 3.0",
-"plik": "Popcorn - Studio - 2011.jpg",
-"t": "Popcorn"
 },
 "slodycze_63a3b5f8ea": {
 "autor": "Willis Lam",
@@ -3112,12 +3088,6 @@
 "lic": "CC0",
 "plik": "Oursons gélatine marché Rouffignac.jpg",
 "t": "Gummy bear"
-},
-"slodycze_8edd0ede6b": {
-"autor": "James Petts from London, England",
-"lic": "CC BY-SA 2.0",
-"plik": "Rolling out the marzipan (11029638025).jpg",
-"t": "Marzipan"
 },
 "slodycze_9ad1507f3c": {
 "autor": "Hazel Fowler",
@@ -3341,6 +3311,12 @@
 "plik": "FIS Ski Weltcup Titisee-Neustadt 2016 - Peter Prevc1.jpg",
 "t": "Ski jumping"
 },
+"sport_acfc8a9d23": {
+"autor": "FloweringDagwood",
+"lic": "CC BY 4.0",
+"plik": "Riku Miura & Ryuichi Kihara 2025 Skate America Short Program 05.jpg",
+"t": "Pair skating"
+},
 "sport_bfc8f183d9": {
 "autor": "Eckhard Pecher User:Arcimboldo",
 "lic": "CC BY 3.0",
@@ -3382,12 +3358,6 @@
 "lic": "Public domain",
 "plik": "UNC Lacrosse.jpg",
 "t": "Lacrosse"
-},
-"sport_dea1174de9": {
-"autor": "D.roller.saparena",
-"lic": "CC BY-SA 4.0",
-"plik": "SAP Arena Handball ausverkauft.jpg",
-"t": "Handball"
 },
 "sport_e883d22ce2": {
 "autor": "kris krüg from Vancouver, Canada",
@@ -3653,12 +3623,6 @@
 "plik": "Cowboy boots cropped.png",
 "t": "Cowboy boot"
 },
-"ubrania_20185d11cb": {
-"autor": "Georg Cöler",
-"lic": "Public domain",
-"plik": "Scottish mercenaries in the Thirty Years War.jpg",
-"t": "Kilt"
-},
 "ubrania_3d3f4dc94e": {
 "autor": "Thomas Quine",
 "lic": "CC BY 2.0",
@@ -3676,6 +3640,12 @@
 "lic": "Public domain",
 "plik": "HandKnittedWhiteLaceSock.jpg",
 "t": "Sock"
+},
+"ubrania_465e4a0491": {
+"autor": "Lord Redesdale",
+"lic": "Public domain",
+"plik": "EdwardVIIby LordRedesdalesm.jpg",
+"t": "Highland dress"
 },
 "ubrania_4ee3226b6d": {
 "autor": "AlejandroLinaresGarcia",
@@ -3863,6 +3833,12 @@
 "plik": "Squirrel posing.jpg",
 "t": "Red squirrel"
 },
+"zwierzeta_02df9167bd": {
+"autor": "Keith Weller",
+"lic": "Public domain",
+"plik": "Flock of sheep.jpg",
+"t": "Sheep"
+},
 "zwierzeta_03697dc226": {
 "autor": "Rhododendrites",
 "lic": "CC BY-SA 4.0",
@@ -3887,11 +3863,29 @@
 "plik": "Beaver pho34.jpg",
 "t": "Eurasian beaver"
 },
+"zwierzeta_0e3f5fc258": {
+"autor": "Kuebi = Armin Kübelbeck",
+"lic": "CC BY-SA 3.0",
+"plik": "Hausziege 04.jpg",
+"t": "Goat"
+},
 "zwierzeta_12744fdfb5": {
 "autor": "albert kok",
 "lic": "CC BY-SA 3.0",
 "plik": "Octopus2.jpg",
 "t": "Common octopus"
+},
+"zwierzeta_135439ff7e": {
+"autor": "Adrian Pingstone",
+"lic": "Public domain",
+"plik": "Donkey in Clovelly, North Devon, England.jpg",
+"t": "Donkey"
+},
+"zwierzeta_13d7dd547e": {
+"autor": "Kim Hansen",
+"lic": "CC BY-SA 3.0",
+"plik": "Cow (Fleckvieh breed) Oeschinensee Slaunger 2009-07-07.jpg",
+"t": "Cattle"
 },
 "zwierzeta_1e1e17b725": {
 "autor": "NASA",
@@ -3904,6 +3898,12 @@
 "lic": "CC BY-SA 2.0 de",
 "plik": "Erinaceus europaeus LC0119.jpg",
 "t": "European hedgehog"
+},
+"zwierzeta_26dfe8116b": {
+"autor": "Nokota_Horses.jpg: François Marchal derivative work: Dana boomer (talk)",
+"lic": "CC BY-SA 3.0",
+"plik": "Nokota Horses cropped.jpg",
+"t": "Horse"
 },
 "zwierzeta_281f06f291": {
 "autor": "Brocken Inaglory",
@@ -3977,6 +3977,12 @@
 "plik": "Meerkat (Suricata suricatta) Tswalu.jpg",
 "t": "Meerkat"
 },
+"zwierzeta_695618057c": {
+"autor": "euqirneto",
+"lic": "CC BY 4.0",
+"plik": "Oryctolagus cuniculus - euqirneto - 419737670 (cropped).jpeg",
+"t": "European rabbit"
+},
 "zwierzeta_705edc68ec": {
 "autor": "Malene Thyssen",
 "lic": "CC BY-SA 3.0",
@@ -3994,6 +4000,12 @@
 "lic": "CC BY-SA 3.0",
 "plik": "Koala climbing tree.jpg",
 "t": "Koala"
+},
+"zwierzeta_768107c0b4": {
+"autor": "kallerna",
+"lic": "CC BY-SA 4.0",
+"plik": "Pig farm Vampula 1.jpg",
+"t": "Pig"
 },
 "zwierzeta_8814bf1edf": {
 "autor": "Charles J. Sharp",
@@ -4072,6 +4084,12 @@
 "lic": "Public domain",
 "plik": "Big-eared-townsend-fledermaus.jpg",
 "t": "Bat"
+},
+"zwierzeta_d33562d5de": {
+"autor": "Childzy at en.wikipedia",
+"lic": "CC BY-SA 3.0",
+"plik": "A. gigantea Aldabra Giant Tortoise.jpg",
+"t": "Tortoise"
 },
 "zwierzeta_d3eba3caf8": {
 "autor": "Giles Laurent",
