@@ -146,8 +146,7 @@ function widziane(k,x){const w=load('widziane',{}),q=x.a+(x.x||x.i||'');if(x.wl)
 async function pojedynek(o){
   const k=kat(o.kat), naprz=U.miejsca==='naprz', dolny=o.im.length>2?o.p[0]:Math.min(...o.p);
   D={o,k,q:kolejka(k),i:0,czas:[U.czas*1000,U.czas*1000],akt:0,f:'odl',ok:[0,0],cofka:null};
-  ekran(`<div id="duel" class="${naprz?'naprz':'obok'}"><div class="stage"></div><button class="pauza" aria-label="Pauza">❚❚</button><div class="odl"><b></b></div></div>`,pauza);
-  on('.pauza',pauza);
+  ekran(`<div id="duel" class="${naprz?'naprz':'obok'}"><div class="stage"></div><div class="odl"><b></b></div></div>`,pauza);
   D.obr=()=>naprz&&o.p[D.akt]!==dolny;
   const t=tok;rysuj();
   for(const n of [3,2,1]){$('.odl').innerHTML=`<b>${n}</b>`;if(D.obr())$('.odl').style.transform='rotate(180deg)';dz.tik();await wait(850);if(t!==tok)return}
@@ -159,13 +158,13 @@ function rysuj(){
   const {o,k}=D,x=D.q[D.i],a=D.akt,b=1-a,naprz=U.miejsca==='naprz';
   $('#duel').classList.toggle('obr',!!D.obr());
   const tr=x.i?`<img src="${esc(x.i)}" alt="" draggable="false">`:`<div class="t ${k.k==='emoji'?'em':x.x.length<9?'l':x.x.length<32?'m':''}">${esc(x.x)}</div>`;
-  const pic=`<div class="pic ${/^(flagi|mapy)/.test(x.i||'')?'kraj':''}">${tr}</div>`;
+  const pic=`<div class="pic ${/^(flagi|mapy)/.test(x.i||'')?'kraj':''}">${tr}<button class="pauza" aria-label="Pauza">❚❚</button></div>`;
   const pas='<button class="pas">Pas<small>−3 s</small></button>', dob='<button class="dob">Dobrze</button>';
   const zeg=(i,on)=>`<div class="ja ${on?'on':''}" data-z="${i}" style="${col(o.p[i])}"><span>${esc(o.im[o.p[i]])}</span><span class="clk"></span></div>`;
   $('.stage').innerHTML=naprz
    ?`<div class="sad" style="${col(o.p[b])}"><div class="info"><b>${esc(x.a)}</b><span>${esc(o.im[o.p[b]])} <i style="font-style:normal" data-z="${b}"><span class="clk" style="font:inherit"></span></i> s</span></div>${dob}</div>${pic}<div class="bar">${zeg(a,1)}${pas}</div>`
    :`<div class="clocks">${zeg(0,a===0)}${zeg(1,a===1)}</div>${pic}<div class="peek">Przytrzymaj, żeby sprawdzić odpowiedź</div><div class="sad">${pas}${dob}</div>`;
-  $('.pas').onclick=pasuj;$('.dob').onclick=dobrze;
+  $('.pauza').onclick=pauza;$('.pas').onclick=pasuj;$('.dob').onclick=dobrze;
   const p=$('.peek');if(p){p.onpointerdown=()=>{p.textContent=x.a;p.classList.add('show')};p.onpointerup=p.onpointerleave=p.onpointercancel=()=>{p.textContent='Przytrzymaj, żeby sprawdzić odpowiedź';p.classList.remove('show')}}
   for(let j=1;j<4;j++){const n=D.q[(D.i+j)%D.q.length];if(n.i&&!n.im)n.im=gotowy(n)}
   zegary();
