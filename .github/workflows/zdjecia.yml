@@ -1,0 +1,26 @@
+name: Zdjęcia
+# Dociąga brakujące zdjęcia po zmianie listy i zapisuje je w repo.
+on:
+  push:
+    paths: ['content/zdjecia.txt', 'tools/pobierz_zdjecia.py']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: zdjecia
+jobs:
+  pobierz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pillow
+      - run: python tools/pobierz_zdjecia.py
+      - name: Zapisz w repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A app/src/main/assets/img content
+          git diff --cached --quiet && exit 0
+          git commit -m "Aktualizacja zdjęć"
+          git pull --rebase
+          git push
