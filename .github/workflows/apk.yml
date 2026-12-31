@@ -2,7 +2,7 @@ name: APK
 on:
   push:
     branches: [main]
-    paths: ['app/**', 'content/teksty.txt', 'content/kraje.json', '*.gradle', 'klucz/**', 'tools/zbuduj_dane.py', '.github/workflows/apk.yml']
+    paths: ['app/**', 'content/teksty.txt', 'content/kraje.json', 'content/poziomy.json', '*.gradle', 'klucz/**', 'tools/zbuduj_dane.py', '.github/workflows/apk.yml']
   workflow_run:
     workflows: ['Zdjęcia']
     types: [completed]

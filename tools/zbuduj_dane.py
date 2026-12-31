@@ -43,6 +43,13 @@ for c in read('teksty.txt'):
     c['t'] = [{'x': x, 'a': a} for x, a in c['t']]
     out.append(c)
 out = [c for c in out if len(c['t']) >= 10]
+poz = json.load(open(os.path.join(R, 'content/poziomy.json'), encoding='utf-8'))
+for c in out:  # l: 1 łatwe, 3 trudne, brak = normalne
+    p = {k: int(n) for n, ks in poz.get(c['id'], {}).items() for k in ks}
+    for x in c['t']:
+        n = p.get(x.get('x', x['a']))
+        if n:
+            x['l'] = n
 with open(f'{A}/dane.js', 'w', encoding='utf-8') as f:
     f.write('window.DANE=' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n')
     f.write('window.AUTORZY=' + json.dumps(credits, ensure_ascii=False, separators=(',', ':')) + ';\n')

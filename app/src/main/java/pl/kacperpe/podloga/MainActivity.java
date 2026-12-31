@@ -2,8 +2,14 @@ package pl.kacperpe.podloga;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.ContentValues;
 import android.content.Intent;
 import android.net.Uri;
+import android.net.wifi.WifiManager;
+import android.os.Build;
+import android.provider.MediaStore;
+import android.webkit.JavascriptInterface;
+import android.widget.Toast;
 import android.os.Bundle;
 import android.view.WindowManager;
 import android.webkit.JsResult;
@@ -17,6 +23,10 @@ import android.webkit.WebViewClient;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+
+import org.json.JSONObject;
 
 /** Cienka powłoka: cała gra siedzi w assets i działa bez internetu. */
 public class MainActivity extends Activity {
@@ -24,6 +34,8 @@ public class MainActivity extends Activity {
     private static final int WYBOR_ZDJEC = 1;
     private WebView web;
     private ValueCallback<Uri[]> wybor;
+    private Siec siec;
+    private WifiManager.MulticastLock blokada;
 
     @Override
     protected void onCreate(Bundle stan) {
@@ -38,6 +50,11 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setTextZoom(100);
         s.setAllowFileAccess(false);
+
+        siec = new Siec((typ, dane) -> runOnUiThread(() -> web.evaluateJavascript(
+                "window.naSiec&&window.naSiec(" + JSONObject.quote(typ) + "," + JSONObject.quote(dane) + ")", null)));
+        web.addJavascriptInterface(new MostSieci(), "Siec");
+        web.addJavascriptInterface(new MostTelefonu(), "Telefon");
 
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -64,10 +81,12 @@ public class MainActivity extends Activity {
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
                 if (wybor != null) wybor.onReceiveValue(null);
                 wybor = cb;
+                String[] typy = p.getAcceptTypes();
+                boolean zdjecia = typy.length > 0 && typy[0].startsWith("image");
                 Intent i = new Intent(Intent.ACTION_GET_CONTENT)
                         .addCategory(Intent.CATEGORY_OPENABLE)
-                        .setType("image/*")
-                        .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                        .setType(zdjecia ? "image/*" : "*/*")
+                        .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, zdjecia);
                 try {
                     startActivityForResult(i, WYBOR_ZDJEC);
                 } catch (Exception e) {
@@ -88,6 +107,115 @@ public class MainActivity extends Activity {
 
         setContentView(web);
         web.loadUrl("https://" + HOST + "/index.html");
+    }
+
+    /** Dwa telefony: wywołania z siec.js. */
+    private class MostSieci {
+        @JavascriptInterface
+        public void zaloz(String nazwa) {
+            // bez tej blokady część telefonów nie odbiera rozgłoszeń, czyli nie widać założonej gry
+            if (blokada == null) {
+                WifiManager w = (WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
+                if (w != null) {
+                    blokada = w.createMulticastLock("podloga");
+                    blokada.setReferenceCounted(false);
+                }
+            }
+            if (blokada != null) blokada.acquire();
+            siec.zaloz(nazwa);
+        }
+
+        @JavascriptInterface
+        public void szukaj() {
+            siec.szukaj();
+        }
+
+        @JavascriptInterface
+        public void dolacz(String adres) {
+            siec.dolacz(adres);
+        }
+
+        @JavascriptInterface
+        public void wyslij(String m) {
+            siec.wyslij(m);
+        }
+
+        @JavascriptInterface
+        public void zamknij() {
+            siec.zamknij();
+            if (blokada != null && blokada.isHeld()) blokada.release();
+        }
+    }
+
+    /** Wersja, linki i pliki talii: wywołania z dodatki.js. */
+    private class MostTelefonu {
+        private StringBuilder plik = new StringBuilder();
+
+        @JavascriptInterface
+        public String wersja() {
+            try {
+                return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            } catch (Exception e) {
+                return "0";
+            }
+        }
+
+        @JavascriptInterface
+        public void otworz(String url) {
+            if (!url.startsWith("https://github.com/Kacperpe/TheFloor/")) return;
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                } catch (Exception e) {
+                    toast("Nie mogę otworzyć przeglądarki.");
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void plikStart() {
+            plik = new StringBuilder();
+        }
+
+        @JavascriptInterface
+        public void plikCzesc(String s) {
+            plik.append(s);
+        }
+
+        /** Zapisuje talię w Pobranych i otwiera systemowe „Udostępnij”. */
+        @JavascriptInterface
+        public void plikWyslij(String nazwa) {
+            byte[] b = plik.toString().getBytes(StandardCharsets.UTF_8);
+            plik = new StringBuilder();
+            if (Build.VERSION.SDK_INT < 29) {
+                toast("Wysyłanie talii wymaga Androida 10 lub nowszego.");
+                return;
+            }
+            try {
+                ContentValues v = new ContentValues();
+                v.put(MediaStore.MediaColumns.DISPLAY_NAME, nazwa);
+                v.put(MediaStore.MediaColumns.MIME_TYPE, "application/json");
+                Uri u = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                if (u == null) throw new IOException();
+                try (OutputStream o = getContentResolver().openOutputStream(u)) {
+                    if (o == null) throw new IOException();
+                    o.write(b);
+                }
+                Intent i = new Intent(Intent.ACTION_SEND).setType("application/json")
+                        .putExtra(Intent.EXTRA_STREAM, u)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                runOnUiThread(() -> {
+                    toast("Zapisano w Pobranych");
+                    startActivity(Intent.createChooser(i, "Wyślij talię"));
+                });
+            } catch (Exception e) {
+                toast("Nie udało się zapisać talii.");
+            }
+        }
+    }
+
+    private void toast(String t) {
+        runOnUiThread(() -> Toast.makeText(this, t, Toast.LENGTH_LONG).show());
     }
 
     private static boolean tekst(String p) {
@@ -127,6 +255,12 @@ public class MainActivity extends Activity {
         web.evaluateJavascript("window.naWstecz ? window.naWstecz() : false", w -> {
             if (!"true".equals(w)) finish();
         });
+    }
+
+    @Override
+    protected void onDestroy() {
+        siec.zamknij();
+        super.onDestroy();
     }
 
     @Override

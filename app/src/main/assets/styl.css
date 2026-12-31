@@ -141,3 +141,20 @@ summary{padding:14px;font:600 19px/1.1 BC;cursor:pointer}
 .srodek{padding:4px 14px 16px;display:flex;flex-direction:column;gap:20px}
 .srodek input[type=text],.srodek .seg{background:#3a2c78}
 .maly{background:var(--bg2);border-radius:10px;padding:13px 6px;font:600 18px/1 BC}
+/* dodatki */
+.home{overflow-y:auto}
+.home .link{text-align:center}
+.logo i{font-size:min(15vw,72px)}
+.gw{position:absolute;top:3px;right:4px;font-size:14px;font-style:normal;line-height:1}
+.say small{font-size:16px;color:var(--dim)}
+.odl{text-align:center}
+.odl b{display:block;margin:10px 0}
+.odl p{font-size:30px;line-height:1.1;padding:0 16px}
+.odpw{font-size:28px}
+.obok .sad .pas:only-child{width:100%}
+.nowsza{width:100%;text-align:left;background:var(--p2);color:var(--ink);border-radius:12px;padding:12px 15px}
+.nowsza b{font:800 21px/1.15 BC;display:block}.nowsza span{font-size:14px}
+.karta{background:var(--bg2);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.karta h3{font-size:28px;margin:0}
+.licz{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 8px}
+.licz b{font:800 25px/1 BC;display:block}.licz span{font-size:12px;line-height:1.2;display:block;color:var(--dim);margin-top:3px}
