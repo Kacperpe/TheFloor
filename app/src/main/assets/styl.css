@@ -179,3 +179,5 @@ summary{padding:14px;font:600 19px/1.1 BC;cursor:pointer}
 .btn.nie{background:var(--p0);color:var(--ink);box-shadow:0 5px 0 #a83f31;font-size:21px}
 .odpb+.sad .pas{min-height:54px;font-size:22px}
 .mysli{padding:30px 12px;font-size:24px}
+/* obrót ekranu: nic nie widać, dopóki się nie skończy */
+.kryj .pic img,.kryj .pic .t,.kryj .sad .info b{visibility:hidden}

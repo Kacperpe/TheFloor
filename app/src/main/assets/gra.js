@@ -211,7 +211,9 @@ const fmt=ms=>ms>=10000?String(Math.ceil(ms/1000)):Math.max(0,ms/1000).toFixed(1
 const gotowy=x=>{const im=new Image();im.src=zrodlo(x);return im};
 function rysuj(){
   const {o,k}=D,x=D.q[D.i],a=D.akt,b=1-a,naprz=naprzec();D.pasek=null;D.nr++;
-  $('#duel').classList.toggle('obr',!!D.obr());
+  // przy zmianie strony hasło i odpowiedź są zakryte, aż ekran skończy się obracać; zegar wtedy stoi
+  const du=$('#duel'),obr=!!D.obr(),zm=D.f!=='odl'&&du.classList.contains('obr')!==obr;du.classList.toggle('obr',obr);
+  if(zm){const d=D;clearTimeout(d.kryj);du.classList.add('kryj');d.kryj=setTimeout(()=>{d.kryj=0;if(d===D)du.classList.remove('kryj')},430)}
   const tr=x.i?`<img src="${esc(zrodlo(x))}" alt="" draggable="false">`:`<div class="t ${k.k==='emoji'?'em':x.x.length<9?'l':x.x.length<32?'m':''}">${esc(x.x)}</div>`;
   const pic=`<div class="pic ${/^(flagi|mapy)/.test(x.i||'')?'kraj':''}">${tr}<button class="pauza" aria-label="Pauza">❚❚</button></div>`;
   const pas='<button class="pas">Pas<small>−3 s</small></button>', dob='<button class="dob">Dobrze</button>';
@@ -230,7 +232,7 @@ function rysuj(){
 function zegary(){for(const i of [0,1]){const z=$(`#duel [data-z="${i}"]`);if(z){$('.clk',z).textContent=fmt(D.czas[i]);z.classList.toggle('mało',D.czas[i]<10000&&i===D.akt)}}}
 function petla(t){
   if(t!==tok||!D)return;const n=performance.now();
-  if(D.f==='gra'||D.f==='pas'){const przed=D.czas[D.akt],dt=Math.min(n-D.ost,1000);D.czas[D.akt]-=dt;if(D.zuz)D.zuz[D.akt]+=dt;const po=D.czas[D.akt];
+  if(!D.kryj&&(D.f==='gra'||D.f==='pas')){const przed=D.czas[D.akt],dt=Math.min(n-D.ost,1000);D.czas[D.akt]-=dt;if(D.zuz)D.zuz[D.akt]+=dt;const po=D.czas[D.akt];
     if(po<5000&&Math.ceil(przed/1000)!==Math.ceil(po/1000)&&po>0)dz.tik();
     if(po<=0){D.czas[D.akt]=0;zegary();if(!N?.gosc)return koniec()}
     else if(D.f==='pas'&&N?.gosc)zegary();
@@ -243,13 +245,12 @@ function nast(){D.i++;if(D.i>=D.q.length){const os=D.q[D.i-1];D.q=shuf(D.pula);i
 const pasek=(x,kl='',s='')=>{D.pasek=[x,kl,s];stan();const e=document.createElement('div');e.className='odp '+kl;e.innerHTML=(s?`<small>${esc(s)}</small>`:'')+esc(x);$('.pic .odp')?.remove();$('.pic').append(e)};
 const zapamietaj=()=>D.cofka={czas:[...D.czas],akt:D.akt,x:D.q[D.i],ok:[...D.ok],pas:[...D.pas]};
 async function dobrze(){
-  if(D.f!=='gra')return;zapamietaj();D.f='zmiana';D.ok[D.akt]++;dz.ok();wibr(30);pasek(D.q[D.i].a);
+  if(D.f!=='gra'||D.kryj)return;zapamietaj();D.f='zmiana';D.ok[D.akt]++;dz.ok();wibr(30);pasek(D.q[D.i].a);
   const t=tok,d=D;await wait(650);if(t!==tok||d!==D)return;
   D.akt=1-D.akt;nast();rysuj();
-  if(naprzec()){await wait(300);if(t!==tok||d!==D)return}
   if(D.f==='zmiana')D.f='gra';else D.poPauzie='gra';stan();
 }
-function pasuj(op='Pas, 3 sekundy straty'){if(D.f!=='gra')return;zapamietaj();D.pas[D.akt]++;D.f='pas';D.pasMs=3000;dz.pas();wibr([20,40,20]);pasek(D.q[D.i].a,'zle',op)}
+function pasuj(op='Pas, 3 sekundy straty'){if(D.f!=='gra'||D.kryj)return;zapamietaj();D.pas[D.akt]++;D.f='pas';D.pasMs=3000;dz.pas();wibr([20,40,20]);pasek(D.q[D.i].a,'zle',op)}
 function pauza(){
   if(!D||D.f==='odl'||D.f==='koniec'||D.f==='pauza')return;
   if(N?.gosc)return N.wyslij({t:'pauza'});
